@@ -1,0 +1,67 @@
+dataset: jkp_factors_monthly
+layer: raw
+version: "1.0"
+description: >
+  JKP global factor data, USA, all factors, monthly, value-weighted
+  (153 characteristics). Verbatim vendor long schema; decimal excess
+  returns. Month-end dates; n_factors = number of underlying portfolios
+  live. LICENSE: CC BY-NC 4.0 - research/non-commercial use only; cite
+  Jensen, Kelly, Pedersen (JF 2023).
+refresh: on_ingest
+origin:
+  kind: file
+  location: factors/jkp_factors_monthly.parquet
+  format: parquet
+  view: jkp_factors_monthly
+  freshness:
+    loaded_at_field: date
+    warn_after: [400, day]
+ingest:
+  tool: alpha_engine.factors_ingest.fetch_jkp
+  cadence: annual
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - JKP Monthly Factors (USA)"
+  keywords: [finance, factors, cross-section, jkp]
+  license: "https://creativecommons.org/licenses/by-nc/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: location
+    dtype: VARCHAR
+    description: Vendor location tag (usa)
+    schema_org:
+      property_id: "urn:alpha-engine:jkp_location"
+  - name: name
+    dtype: VARCHAR
+    description: JKP factor/theme name
+    schema_org:
+      property_id: "urn:alpha-engine:jkp_name"
+  - name: freq
+    dtype: VARCHAR
+    description: Frequency tag (monthly)
+    schema_org:
+      property_id: "urn:alpha-engine:jkp_freq"
+  - name: weighting
+    dtype: VARCHAR
+    description: Weighting tag (vw)
+    schema_org:
+      property_id: "urn:alpha-engine:jkp_weighting"
+  - name: n_factors
+    dtype: LONG
+    description: Number of underlying portfolios live at date
+    schema_org:
+      property_id: "urn:alpha-engine:jkp_n_factors"
+  - name: date
+    dtype: DATE
+    description: Month-end date
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: ret
+    dtype: DOUBLE
+    description: Monthly factor return, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:factor_return"

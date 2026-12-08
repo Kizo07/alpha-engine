@@ -1,0 +1,22 @@
+id: edgar
+group: ext
+order: 2
+description: SEC XBRL companyfacts of the universe (selected us-gaap tags + dei shares), incremental
+kind: python
+builder: alpha_engine.extdata.sources_edgar:build_companyfacts
+cadence: weekly
+ua: sec                    # SEC fair use: declared UA with contact
+headers: {Accept-Encoding: gzip}
+timeout_s: [10, 30]
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true,
+        not_found_ok: true}   # 404 = no XBRL facts for that CIK
+rate_limit: {min_interval_s: {cfg: ext_data.edgar.rate_limit_sleep, default: 0.15}}
+budget_s: 3300
+on_budget: write           # incremental: cached tickers are kept, the rest resumes
+outputs:
+  - dataset: companyfacts
+    empty_columns: [ticker, cik, entity, taxonomy, tag, end, start, val, accn, fy, fp, form, filed]
+settings:
+  gaap_tags: {cfg: ext_data.edgar.gaap_tags}
+  # a cached ticker is fetched again once its newest filing is this old
+  refresh_after_days: {cfg: ext_data.edgar.refresh_after_days, default: 80}

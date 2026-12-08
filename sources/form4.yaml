@@ -1,0 +1,20 @@
+id: form4
+group: ext
+order: 3
+description: SEC Form 4 insider transactions of the universe (lookback window, incremental)
+kind: python
+builder: alpha_engine.extdata.sources_edgar:build_form4
+cadence: weekly
+ua: sec
+headers: {Accept-Encoding: gzip}
+timeout_s: [10, 30]
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true}
+rate_limit: {min_interval_s: {cfg: ext_data.form4.rate_limit_sleep, default: 0.15}}
+budget_s: 3300
+on_budget: write           # incremental by accession: the next run resumes
+outputs:
+  - dataset: form4_transactions
+    empty_columns: [ticker, insider_name, is_director, is_officer, officer_title, security_title, transaction_date, acquired_disposed, shares, price, direct_or_indirect, period_of_report]
+settings:
+  max_filings: {cfg: ext_data.form4.max_recent_filings_per_cik, default: 400}
+  lookback_days: {cfg: ext_data.form4.lookback_days, default: 90}

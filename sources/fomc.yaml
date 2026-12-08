@@ -1,0 +1,28 @@
+id: fomc
+group: ext
+order: 12
+description: FOMC meeting calendar + statement/minutes/transcript links
+kind: http
+cadence: weekly
+ua: ext
+retry: {max_attempts: 3}
+timeout_s: [10, 60]
+budget_s: 3300
+outputs:
+  - dataset: fomc_calendar
+    empty_columns: [meeting_date, doc_type, url]
+pipeline:
+  items:
+    - list: [{url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"}]
+      required: true                  # no calendar -> previous file kept
+    - range: {start: {cfg: ext_data.fomc.first_year, default: 2015}, stop: "{utcnow.year}"}
+      inclusive: false
+      as: year
+      fields: {url: "https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm?year={year}"}
+  url: "{url}"
+  parse: alpha_engine.extdata.fomc:parse_fomc_html
+  combine: concat_ignore_index
+  post:
+    - drop_duplicates: {subset: [meeting_date, doc_type, url]}
+    - sort_values: [meeting_date, doc_type]
+    - reset_index: true

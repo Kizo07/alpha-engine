@@ -1,0 +1,37 @@
+dataset: stg_fred_series
+layer: staging
+version: "1.0"
+description: >
+  Typed FRED series (often EMPTY - FRED is best-effort and unreachable on
+  some networks). Units vary by series; see FRED docs.
+origin:
+  kind: dbt
+  model: staging.stg_fred_series
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging FRED Series"
+  keywords: [finance, macro, staging]
+  license: "https://creativecommons.org/publicdomain/mark/1.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: fred_series
+columns:
+  - name: series
+    dtype: VARCHAR
+    description: FRED series id
+    constraints: {not_null: true, unique_with: [date]}
+    schema_org:
+      property_id: "urn:alpha-engine:fred_series"
+  - name: date
+    dtype: DATE
+    description: Observation date
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: value
+    dtype: DOUBLE
+    description: Series value
+    schema_org:
+      property_id: "urn:alpha-engine:fred_value"

@@ -1,0 +1,26 @@
+# Price leg of `build` / `refresh` / MCP refresh_data: LSE candles +
+# computed adj_close (local landing tables), yfinance for tickers the
+# vendor lacks, Stooq when yfinance fails; `ingest.price_source` picks the
+# leg. Writes prices/<ticker>.parquet + meta/ticker_stats.parquet itself.
+id: prices
+group: prices
+order: 1
+description: Daily OHLCV price store (LSE -> yfinance -> Stooq chain)
+kind: python
+builder: alpha_engine.ingest:build_prices
+cadence: daily
+severity: block            # prices: nothing works without them
+write: strict              # the legacy price leg raised on hard errors
+min_ok_fraction: 0.5       # fewer ok tickers = a failed (blocking) run
+timeout_s: [5, 30]
+retry: {max_attempts: 1, break_transient: null, break_client: null}
+outputs:
+  - dataset: prices
+    self_written: true
+  - dataset: ticker_stats
+    self_written: true
+settings:
+  leg: {cfg: ingest.price_source}
+  workers: {cfg: ingest.workers, default: 8}
+  retries: {cfg: ingest.retries, default: 3}
+  lookback_days: {cfg: ingest.incremental_lookback_days, default: 7}

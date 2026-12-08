@@ -1,0 +1,48 @@
+dataset: aqr_factors_monthly
+layer: raw
+version: "1.0"
+description: >
+  AQR long/short monthly factor returns, USA column only: QMJ
+  (quality-minus-junk), BAB (betting-against-beta), HML Devil. DECIMAL
+  returns (vendor already decimal). Month-end dates. Raw ids are unprefixed
+  (qmj_us...); staging applies the aqr_ prefix. Source: aqr.com
+  data sets (free for research; attribution expected).
+refresh: on_ingest
+origin:
+  kind: file
+  location: factors/aqr_factors_monthly.parquet
+  format: parquet
+  view: aqr_factors_monthly
+  freshness:
+    loaded_at_field: date
+    warn_after: [90, day]
+ingest:
+  tool: alpha_engine.factors_ingest.fetch_aqr
+  cadence: monthly
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - AQR Monthly Factors (USA)"
+  keywords: [finance, quality, low-vol, value, aqr]
+  license: "https://www.aqr.com/Terms-of-Use"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: factor_id
+    dtype: VARCHAR
+    description: qmj_us | bab_us | hml_devil_us
+    constraints: {not_null: true, unique_with: [date]}
+    schema_org:
+      property_id: "urn:alpha-engine:factor_id"
+  - name: date
+    dtype: DATE
+    description: Month-end date
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: ret
+    dtype: DOUBLE
+    description: Monthly factor return, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:factor_return"

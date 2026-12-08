@@ -1,0 +1,27 @@
+id: earnings
+group: ext
+order: 5
+description: Earnings announcement dates + EPS estimate/actual (yfinance)
+kind: yfinance
+cadence: weekly
+retry: {max_attempts: 1, break_transient: null, break_client: null}
+rate_limit: {min_interval_s: {cfg: ext_data.earnings.sleep_s, default: 0.2}}
+budget_s: 3300
+outputs:
+  - dataset: earnings_dates
+    empty_columns: [ticker, earnings_date, eps_estimate, reported_eps, surprise_pct]
+settings:
+  limit: {cfg: ext_data.earnings.limit, default: 16}
+pipeline:
+  items:
+    - {universe: true, upper: true, as: ticker}
+  call: earnings_dates
+  call_args: {limit: "{s.limit}"}
+  decode: frame
+  parse: alpha_engine.extdata.sources_market:parse_earnings_dates
+  parse_args: {ticker: "{ticker}"}
+  combine: records
+  post:
+    - drop_duplicates: {subset: [ticker, earnings_date]}
+    - sort_values: [ticker, earnings_date]
+    - reset_index: true

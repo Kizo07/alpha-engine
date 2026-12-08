@@ -1,0 +1,26 @@
+id: lse_yields_daily
+group: ext
+order: 15
+description: LSE daily government-bond yield series (incremental)
+kind: lse
+builder: alpha_engine.extdata.sources_lse:build_yields_daily
+cadence: daily
+ua: ext
+report: strict
+on_budget: write
+base_url: https://api.londonstrategicedge.com/vault
+auth: {header: x-api-key, loader: "alpha_engine.extdata.sources_lse:load_lse_key"}
+timeout_s: [5, 60]
+retry: {max_attempts: 4}
+rate_limit:
+  min_interval_s: {cfg: ext_data.lse.sleep_s, default: 0.35}
+  calls_per_min: {cfg: ext_data.lse.calls_per_min, default: 170}
+budget_s: {cfg: ext_data.lse.budget_s.lse_yields_daily, default: 120}
+disabled_endpoints: {cfg: ext_data.lse.disabled_endpoints, default: []}
+incremental: {key: symbol, date: date, lookback_days: 7}
+outputs:
+  - dataset: lse_yields_daily
+    empty_columns: [symbol, date, value]
+settings:
+  lookback_days: {cfg: ext_data.lse.incremental_lookback_days, default: 7}
+  yield_symbols: {cfg: ext_data.lse.yield_symbols, default: [US10Y, US2Y, US30Y, US5Y, DE10Y, UK10Y, JP10Y]}

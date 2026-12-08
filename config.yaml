@@ -1,0 +1,128 @@
+data_dir: data
+datasets_dir: datasets
+sources_dir: sources       # one fetch spec per source (docs/SOURCES.md)
+fetch:                     # the fetch engine (alpha_engine.fetch)
+  gate: true               # block-severity source failures stop the snapshot
+                           # publish (env ALPHA_ENGINE_SOURCE_GATE=off overrides)
+  landing:                 # data/landing/<source>/<date>/: every raw answer
+    enabled: true
+    max_payload_mb: 256    # larger answers are fetched but not stored
+    max_source_mb: 2048    # per-source cap: oldest days pruned first
+    keep_days: 30          # days kept per source (today's never pruned)
+dbt:
+  project_dir: dbt_alpha
+factors:
+  french_base_url: https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/ftp
+  ust_base_url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates
+  fred_series: [BAMLH0A0HYM2, BAMLC0A0CM, T10Y2Y, UMCSENT]  # HY/IG credit spreads, term spread, consumer sentiment (best-effort)
+  aqr:
+    qmj: https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Quality-Minus-Junk-Factors-Monthly.xlsx
+    bab: https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Betting-Against-Beta-Equity-Factors-Monthly.xlsx
+    hml_devil: https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/The-Devil-in-HMLs-Details-Factors-Monthly.xlsx
+  jkp_url: https://jkpfactors-data.s3.amazonaws.com/public/%5Busa%5D_%5Ball_factors%5D_%5Bmonthly%5D_%5Bvw%5D.zip
+benchmarks:
+  tickers: [^GSPC, ^VIX, ^IRX, ^TNX, DX-Y.NYB, GC=F, CL=F, SPY, QQQ, ^SP500TR, RSP, XLK, XLE, XLF, XLV, XLI, XLY, XLP, XLU, XLB, XLRE, XLC]
+ext_data:
+  pit_universe:
+    history_csv_urls: # tried in order; same date,tickers schema
+      - https://raw.githubusercontent.com/fja05680/sp500/master/S%26P%20500%20Historical%20Components%20%26%20Changes%20(Updated).csv
+      - https://raw.githubusercontent.com/hanshof/sp500_constituents/main/sp_500_historical_components.csv
+    max_snapshots: 240     # monthly Wayback snapshots (~20y); each parsed once into data/meta/pit_cache/
+    sleep_s: 1.0
+  edgar:
+    rate_limit_sleep: 0.15 # SEC fair use: <=10 req/s with declared UA
+    gaap_tags: []          # empty -> built-in default tag set (see sources_edgar.DEFAULT_GAAP_TAGS)
+  form4:
+    max_recent_filings_per_cik: 400   # cap per issuer inside the window
+    lookback_days: 90      # filings of the last N days; incremental by accession
+    rate_limit_sleep: 0.15
+  thirteenf:
+    institution_ciks:      # CIK -> short name (13F-HR filers, verified 2026-11)
+      2012383: BlackRock   # BlackRock, Inc. (1364742 = BlackRock Finance, no 13F since 2024)
+      93751: StateStreet
+      80255: TRowePrice
+      315066: FMR          # Vanguard (102909) files 13F-NT only since 2026
+    rate_limit_sleep: 0.15
+  earnings:
+    limit: 16              # quarters per ticker from yfinance
+    sleep_s: 0.2
+  finra:
+    months_back: 36        # consolidated short interest lookback
+    sleep_s: 0.25
+  cftc:
+    first_year: 2010       # legacy futures-only COT zips (deacot<year>.zip)
+  fomc:
+    first_year: 2015       # historical year pages to walk back through
+  lse:
+    sleep_s: 0.35          # ~170 calls/min, under the 200/min key cap
+    incremental_lookback_days: 7   # overlap for stocks/yields/insider
+    yield_symbols: [US10Y, US2Y, US30Y, US5Y, DE10Y, UK10Y, JP10Y]
+    # optional; key via LSE_API_KEY env (never commit it here), else
+    # LSE_API_KEY_FILE, else <repo>/../data_keys.txt (outside this repo)
+  pageviews:
+    start: "20150701"      # Wikimedia pageviews (YYYYMMDD), per company article
+  globalq:
+    base_url: https://global-q.org/uploads/1/2/2/6/122679606
+    daily_template: q5_factors_daily_{y}.csv
+    monthly_template: q5_factors_monthly_{y}.csv
+  french_industries:
+    groupings: [49]        # also 5/10/12/17/30/38/48 available
+universe:
+  sp500_url: https://en.wikipedia.org/wiki/List_of_S%26P_500_companies
+  min_price: 5.0
+  min_avg_dollar_volume: 20000000
+storage:
+  budget_gb: 50
+  warn_threshold_gb: 45
+  snapshots:               # immutable data snapshots (data/snapshots, data/current)
+    enabled: true          # false = legacy in-place data/catalog.db (no snapshots)
+    keep_last: 7           # GC keeps the newest N ...
+    keep_month_ends: 6     # ... + the last snapshot of each of the newest N months
+    max_gb: 15             # cap on snapshot-derived bytes (catalog + panels); the
+                           # oldest unprotected snapshots are evicted first
+    gc_on_build: true      # run GC after every successful build
+    build_lock_wait_s: 900 # a second concurrent build waits this long, then fails
+ingest:
+  # price_source: yahoo  # yahoo | lse (needs an LSE key). Unset = yahoo, or lse
+  #                       # once an LSE ingest has run (data/meta/price_source.txt)
+  workers: 8
+  history_period: max
+  retries: 3
+  incremental_lookback_days: 7
+  backup_yfinance_store: false   # no per-build data/backups snapshots (F12)
+backtest:
+  default_fees: 0.0005
+  default_freq: 1D
+performance:
+  panel_engine: polars     # polars | pandas; auto-falls back if polars missing
+  # Per-process caps (many agent processes share this machine). Env
+  # overrides: ALPHA_ENGINE_THREADS, ALPHA_ENGINE_DUCKDB_THREADS,
+  # ALPHA_ENGINE_DUCKDB_MEMORY_LIMIT.
+  threads: 4               # BLAS/OpenMP/numba/polars pools + RF n_jobs
+  duckdb_threads: 4        # DuckDB `threads` per connection
+  duckdb_memory_limit: 1.5GB   # DuckDB `memory_limit` per connection
+daemon:                    # alpha-engined: one shared MCP daemon (docs/OPERATIONS.md)
+  mode: proxy              # `python -m alpha_engine.mcp_server` = stdio shim -> daemon
+                           # (inprocess = legacy full server per agent); env
+                           # ALPHA_ENGINE_MCP_MODE overrides
+  autostart: spawn         # shim starts a missing daemon: spawn (detached, lock-
+                           # guarded) | systemd (alpha-engined.service) | off
+  # socket: null           # default $XDG_RUNTIME_DIR/alpha-engine/<hash(repo,data)>.sock
+  # host/port/token_file:  # loopback TCP instead of a socket (bearer token, 0600 file)
+  # python: null           # interpreter for a spawned daemon (default <repo>/.venv)
+  start_timeout_s: 90      # shim waits this long, then serves in-process (legacy)
+  idle_exit_s: 3600        # a SPAWNED daemon exits after this long idle (systemd: never)
+  memory_budget_gb: 5.0    # heavy slots = budget / heavy_peak_gb (clamped 1..cores)
+  heavy_peak_gb: 0.85      # P1a worst measured per-call peak (factor analysis, full history)
+  heavy_slots: 4           # override of the computed 5: docs/P1_LOADTEST.md -- on this shared
+                           # box the PSI peaks come from cold page cache, not slot count;
+                           # 2-3 slots only lengthened the heavy queue
+  light_slots: 8           # concurrent in-process light calls
+  timeouts_s: {light: 120, heavy: 300, write: 3600}   # heavy/write: worker killed
+  queue_timeout_s: 600     # max wait for a heavy slot before a "busy" error
+  min_available_gb: 2.5    # memory gate: start another concurrent heavy worker only
+                           # while MemAvailable >= this + heavy_peak_gb
+  cache: true              # result cache + single-flight (data/cache/results)
+  cache_max_mb: 1024       # LRU size cap of the result cache
+  cache_content_keys: true # key results by snapshot content (inputs + build code + config),
+                           # not snapshot id: a no-change rebuild keeps the cache warm (P3c)

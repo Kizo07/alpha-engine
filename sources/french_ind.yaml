@@ -1,0 +1,29 @@
+id: french_ind
+group: ext
+order: 6
+description: Ken French industry portfolios, value-weighted daily (decimal)
+kind: http
+cadence: weekly
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true}
+timeout_s: [5, 20]
+budget_s: 3300
+outputs:
+  - dataset: french_industries_daily
+    empty_columns: [date]
+    empty_dtypes: {date: "datetime64[ns]"}
+settings:
+  base: {cfg: factors.french_base_url}
+pipeline:
+  items:
+    - {cfg: ext_data.french_industries.groupings, default: [49], as: n}
+  url: "{s.base|rstrip:/}/{n}_Industry_Portfolios_daily_CSV.zip"
+  decode: zip_text
+  encoding: latin-1
+  parse: alpha_engine.extdata.sources_factors:parse_french_industries_named
+  parse_args: {n_industries: "{n}"}
+  item_errors: fail
+  combine: list
+  post:
+    - call: alpha_engine.extdata.sources_factors:merge_on_date
+    - sort_values: date
+    - reset_index: true

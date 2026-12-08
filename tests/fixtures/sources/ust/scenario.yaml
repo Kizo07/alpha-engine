@@ -1,0 +1,9 @@
+call: factors
+source: ust
+routes:
+- url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2025/all?type=daily_treasury_yield_curve&field_tdr_date_value=2025&page&_format=csv
+  status: 200
+  file: ust_2025.csv
+- url: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv
+  status: 200
+  file: ust_2026.csv

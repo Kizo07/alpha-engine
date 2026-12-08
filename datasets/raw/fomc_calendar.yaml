@@ -1,0 +1,45 @@
+dataset: fomc_calendar
+layer: raw
+version: '1.0'
+description: FOMC meeting dates and document links scraped from federalreserve.gov calendars (statement/minutes
+  htm + transcript pdf).
+refresh: on_ingest
+origin:
+  kind: file
+  location: ext/fomc_calendar.parquet
+  format: parquet
+  view: fomc_calendar
+ingest:
+  tool: alpha_engine.extdata.fomc.fetch_fomc_calendar
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Fomc Calendar
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "public domain (US government website content)"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: meeting_date
+  dtype: DATE
+  description: Meeting/document date
+  schema_org:
+    property_id: urn:alpha-engine:meeting_date
+  constraints:
+    not_null: true
+- name: doc_type
+  dtype: VARCHAR
+  description: statement | minutes | transcript_pdf
+  schema_org:
+    property_id: urn:alpha-engine:doc_type
+  constraints:
+    not_null: true
+- name: url
+  dtype: VARCHAR
+  description: Document URL on federalreserve.gov
+  schema_org:
+    property_id: urn:alpha-engine:url

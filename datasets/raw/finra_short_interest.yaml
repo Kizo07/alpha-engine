@@ -1,0 +1,55 @@
+dataset: finra_short_interest
+layer: raw
+version: '1.0'
+description: FINRA consolidated bi-monthly equity short interest per ticker via the public FINRA API (otcMarket
+  group).
+refresh: on_ingest
+origin:
+  kind: file
+  location: ext/finra_short_interest.parquet
+  format: parquet
+  view: finra_short_interest
+ingest:
+  tool: alpha_engine.extdata.sources_market.fetch_finra_short_interest
+  cadence: weekly
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Finra Short Interest
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "https://www.finra.org/terms-of-use"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: ticker
+  dtype: VARCHAR
+  description: Universe ticker (queried as FINRA symbolCode, class shares with a dot)
+  schema_org:
+    property_id: urn:alpha-engine:ticker
+  constraints:
+    not_null: true
+- name: settlement_date
+  dtype: DATE
+  description: Short-interest settlement date
+  schema_org:
+    property_id: urn:alpha-engine:settlement_date
+  constraints:
+    not_null: true
+- name: short_interest_shares
+  dtype: DOUBLE
+  description: Reported short interest shares
+  schema_org:
+    property_id: urn:alpha-engine:short_interest_shares
+- name: days_to_cover
+  dtype: DOUBLE
+  description: Days-to-cover when provided
+  schema_org:
+    property_id: urn:alpha-engine:days_to_cover
+- name: avg_daily_volume
+  dtype: DOUBLE
+  description: Average daily volume when provided
+  schema_org:
+    property_id: urn:alpha-engine:avg_daily_volume

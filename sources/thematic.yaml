@@ -1,0 +1,14 @@
+# AI-theme / AI-infra / oil-price / oil-equity daily excess returns from
+# yfinance ETF closes + AUM snapshots over the FF daily risk-free rate.
+id: thematic
+group: factors
+order: 7
+description: Thematic ETF factors (construction in factors_thematic)
+kind: python
+builder: alpha_engine.factors_ingest:build_thematic
+cadence: daily
+retry: {max_attempts: 1, break_transient: null, break_client: null}
+outputs:
+  - dataset: thematic_factors_daily
+    empty_columns: [date, ai_theme, ai_infra, oil_px, oil_eq, ai_theme_n, ai_infra_n, oil_px_n, oil_eq_n]
+    empty_float: [ai_theme, ai_infra, oil_px, oil_eq]

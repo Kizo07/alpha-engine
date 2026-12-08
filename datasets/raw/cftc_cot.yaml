@@ -1,0 +1,70 @@
+dataset: cftc_cot
+layer: raw
+version: '1.0'
+description: CFTC commitments-of-traders, legacy futures-only report (deacot<year>.zip), slimmed columns,
+  all configured years. Filter by market_and_exchange_names.
+refresh: on_ingest
+origin:
+  kind: file
+  location: ext/cftc_cot.parquet
+  format: parquet
+  view: cftc_cot
+ingest:
+  tool: alpha_engine.extdata.sources_market.fetch_cftc_cot
+  cadence: weekly
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Cftc Cot
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "public domain (US government data)"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: market_and_exchange_names
+  dtype: VARCHAR
+  description: Market name
+  schema_org:
+    property_id: urn:alpha-engine:market_and_exchange_names
+  constraints:
+    not_null: true
+- name: cftc_contract_market_code
+  dtype: VARCHAR
+  description: CFTC contract code
+  schema_org:
+    property_id: urn:alpha-engine:cftc_contract_market_code
+- name: open_interest_all
+  dtype: DOUBLE
+  description: Open interest
+  schema_org:
+    property_id: urn:alpha-engine:open_interest_all
+- name: noncomm_positions_long_all
+  dtype: DOUBLE
+  description: Noncommercial long
+  schema_org:
+    property_id: urn:alpha-engine:noncomm_positions_long_all
+- name: noncomm_positions_short_all
+  dtype: DOUBLE
+  description: Noncommercial short
+  schema_org:
+    property_id: urn:alpha-engine:noncomm_positions_short_all
+- name: comm_positions_long_all
+  dtype: DOUBLE
+  description: Commercial long
+  schema_org:
+    property_id: urn:alpha-engine:comm_positions_long_all
+- name: comm_positions_short_all
+  dtype: DOUBLE
+  description: Commercial short
+  schema_org:
+    property_id: urn:alpha-engine:comm_positions_short_all
+- name: report_date
+  dtype: DATE
+  description: Report date (typed)
+  schema_org:
+    property_id: urn:alpha-engine:report_date
+  constraints:
+    not_null: true

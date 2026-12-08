@@ -1,0 +1,33 @@
+dataset: risk_free_monthly
+layer: mart
+version: "1.0"
+description: >
+  Monthly risk-free rate (DECIMAL): compounded daily RF within each month,
+  dated at month-end. For excess-return metrics on monthly factors.
+origin:
+  kind: dbt
+  model: marts.risk_free_monthly
+  depends_on: [stg_ff_factors]
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Monthly Risk-Free Rate"
+  keywords: [finance, risk-free-rate]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: ff_factors_daily
+columns:
+  - name: date
+    dtype: DATE
+    description: Month-end date
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: rf
+    dtype: DOUBLE
+    description: Compounded monthly risk-free return, decimal
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:rf"

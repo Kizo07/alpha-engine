@@ -1,0 +1,69 @@
+# local market data store (parquet + duckdb)
+data/
+
+# dbt artifacts
+dbt_alpha/target/
+dbt_alpha/logs/
+dbt_alpha/dbt_packages/
+dbt_alpha/package-lock.yml
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+
+# tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# editors / os
+.DS_Store
+.idea/
+.vscode/
+dbt_alpha/.user.yml
+
+# Knowledge Plane: generated content stays local (only the bundle/manifest
+# builders ship; produced bundles, manifests, and staged sources don't).
+kb_sources/
+**/kb_sources/
+*_experiment_bundle.json
+**/*_experiment_bundle.json
+manifests.json
+**/manifests.json
+
+# golden-parity harness: frozen data copy + per-case scratch clones
+data_golden/
+.golden_scratch/
+.golden_deps/
+data_golden_p0/
+
+# P1b load test scratch (data clone, logs, results)
+.loadtest_scratch/
+
+# any local data store, backup or snapshot copy (data/, data.pre-v2-*/, data_*/ ...)
+/data.*/
+/data_*/
+*.duckdb
+*.duckdb.wal
+*.db
+*.db.*
+*.bak-*
+
+# golden corpus is recorded from a private local data store; never commit it
+tests/golden/corpus/
+
+# secrets and logs (keys live outside the repo; see LSE_SETUP.md)
+.env
+.env.*
+data_keys.txt
+*.key
+*.pem
+*.log

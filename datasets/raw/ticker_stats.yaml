@@ -1,0 +1,43 @@
+dataset: ticker_stats
+layer: raw
+version: "1.0"
+description: >
+  Latest liquidity statistics per ticker: last price and 3-month average
+  dollar volume, used for tradability flags.
+refresh: on_ingest
+origin:
+  kind: file
+  location: meta/ticker_stats.parquet
+  format: parquet
+  view: ticker_stats
+ingest:
+  tool: alpha_engine.ingest._fetch_ticker_stats
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Ticker Liquidity Stats"
+  keywords: [finance, equities, liquidity, adv]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: last_price
+    dtype: DOUBLE
+    description: Last observed price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:last_price"
+  - name: avg_dollar_volume
+    dtype: DOUBLE
+    description: Mean daily close*volume over trailing 3 months
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:avg_dollar_volume"

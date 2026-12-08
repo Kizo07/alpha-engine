@@ -1,0 +1,63 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "alpha-engine"
+dynamic = ["version"]
+description = "End-to-end alpha engine for US public equities on public data"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+    "numpy",
+    "pandas>=2.2",
+    "polars>=1.30",
+    "plotly>=6,<7",
+    "pillow",  # PNG provenance text chunks (viz.render)
+    # kaleido>=1 drives a system Chrome/Chromium (choreographer); see
+    # viz/render.py for discovery (CHROME_PATH / BROWSER_PATH, system,
+    # flatpak, or `kaleido.get_chrome_sync()` into ~/.cache).
+    "kaleido>=1",
+    "scipy",
+    "pyarrow",
+    "duckdb",
+    "requests",
+    "lxml",
+    "yfinance",
+    "numexpr",
+    "numba",
+    "scikit-learn",
+    "cvxpy",
+    "skfolio",
+    "mcp",
+    "fastmcp",
+    "pyyaml",
+    "jsonschema",
+    "dbt-duckdb",
+    "openpyxl",
+    "xlrd",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "time-machine>=2.16",
+]
+
+[project.scripts]
+alpha-engine = "alpha_engine.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "alpha_engine.__version__" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "network: test hits external services (Wikipedia/Yahoo/Stooq)",
+    "localdata: test requires locally ingested price data",
+    "golden: golden-parity corpus replay (slow; select with -m golden; needs data_golden/)",
+]

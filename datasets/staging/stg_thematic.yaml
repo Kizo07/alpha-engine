@@ -1,0 +1,67 @@
+dataset: stg_thematic
+layer: staging
+version: "1.0"
+description: >
+  Thematic daily factors in DECIMAL units (raw percent / 100) with
+  active-constituent counts; deduplicated on date. Factor columns NULL
+  before their first valid constituent (counts 0 there).
+origin:
+  kind: dbt
+  model: staging.stg_thematic
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging Thematic Daily Factors"
+  keywords: [finance, thematic-factors, staging]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: thematic_factors_daily
+columns:
+  - name: date
+    dtype: DATE
+    description: Trading date
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: ai_theme
+    dtype: DOUBLE
+    description: AI-theme basket excess return, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:ai_theme"
+  - name: ai_infra
+    dtype: DOUBLE
+    description: AI-infra single-ETF excess return, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:ai_infra"
+  - name: oil_px
+    dtype: DOUBLE
+    description: Oil-price basket excess return, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:oil_px"
+  - name: oil_eq
+    dtype: DOUBLE
+    description: Oil-equity single-ETF excess return, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:oil_eq"
+  - name: ai_theme_n
+    dtype: LONG
+    description: Number of AI-theme constituents contributing that day
+    schema_org:
+      property_id: "urn:alpha-engine:ai_theme_n"
+  - name: ai_infra_n
+    dtype: LONG
+    description: 0/1 contributing ETFs for the AI-infra leg that day
+    schema_org:
+      property_id: "urn:alpha-engine:ai_infra_n"
+  - name: oil_px_n
+    dtype: LONG
+    description: Number of oil-price constituents contributing that day
+    schema_org:
+      property_id: "urn:alpha-engine:oil_px_n"
+  - name: oil_eq_n
+    dtype: LONG
+    description: 0/1 contributing ETFs for the oil-equity leg that day
+    schema_org:
+      property_id: "urn:alpha-engine:oil_eq_n"

@@ -1,0 +1,46 @@
+dataset: pageviews_monthly
+layer: raw
+version: '1.0'
+description: Wikipedia monthly pageviews of each universe company's article (retail attention proxy) via the
+  Wikimedia REST metrics API; company name resolved to the article through the MediaWiki API (redirects
+  followed); complete months only.
+refresh: on_ingest
+origin:
+  kind: file
+  location: ext/pageviews_monthly.parquet
+  format: parquet
+  view: pageviews_monthly
+ingest:
+  tool: alpha_engine.extdata.sources_market.fetch_pageviews
+  cadence: monthly
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Pageviews Monthly
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "https://creativecommons.org/publicdomain/zero/1.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: ticker
+  dtype: VARCHAR
+  description: Engine ticker
+  schema_org:
+    property_id: urn:alpha-engine:ticker
+  constraints:
+    not_null: true
+- name: month
+  dtype: DATE
+  description: Month start
+  schema_org:
+    property_id: urn:alpha-engine:month
+  constraints:
+    not_null: true
+- name: views
+  dtype: LONG
+  description: Monthly pageview count
+  schema_org:
+    property_id: urn:alpha-engine:views

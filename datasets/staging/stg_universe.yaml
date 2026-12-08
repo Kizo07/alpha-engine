@@ -1,0 +1,36 @@
+dataset: stg_universe
+layer: staging
+version: "1.0"
+description: >
+  Cleaned S&P500 constituents: typed ticker/name/sector columns,
+  dash-normalized tickers, deduplicated on ticker.
+origin:
+  kind: dbt
+  model: staging.stg_universe
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging S&P500 Universe"
+  keywords: [finance, sp500, constituents, staging]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: universe
+columns:
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker, dash-normalized
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: name
+    dtype: VARCHAR
+    description: Company security name
+    schema_org:
+      property_id: "https://schema.org/name"
+  - name: gics_sector
+    dtype: VARCHAR
+    description: GICS sector
+    schema_org:
+      property_id: "urn:alpha-engine:gics_sector"

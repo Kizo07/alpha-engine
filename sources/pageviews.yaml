@@ -1,0 +1,19 @@
+id: pageviews
+group: ext
+order: 13
+description: Wikipedia monthly pageviews per universe company article (retail attention)
+kind: python
+builder: alpha_engine.extdata.sources_market:build_pageviews
+cadence: weekly
+ua: ext                    # Wikimedia UA policy: tool name + contact
+retry: {max_attempts: 3, not_found_ok: true}   # 404 = no such article
+rate_limit: {min_interval_s: {cfg: ext_data.pageviews.sleep_s, default: 0.3}}
+budget_s: 3300
+outputs:
+  - dataset: pageviews_monthly
+    empty_columns: [ticker, month, views]
+settings:
+  # YYYYMMDD (YYYYMM accepted); the API answers 400 to a 6-digit month
+  start: {cfg: ext_data.pageviews.start, default: "20150701"}
+  # unset = last day of the previous month (complete months only)
+  end: {cfg: ext_data.pageviews.end, default: null}

@@ -1,0 +1,72 @@
+dataset: lse_fundamentals_reports
+layer: raw
+version: "1.0"
+description: >
+  London Strategic Edge financial reports in long format
+  (symbol/report_type/period/fiscal_year/metric/val; income, balance,
+  cashflow). Complements (never replaces) the SEC EDGAR `companyfacts`
+  pipeline. Snapshots (stock_fundamentals, company_profiles) and
+  dividends/splits land beside it under data/lse/.
+refresh: on_ingest
+origin:
+  kind: file
+  location: lse/fundamentals_reports.parquet
+  format: parquet
+  view: lse_fundamentals_reports
+  union_by_name: true
+  freshness:
+    loaded_at_field: date
+    warn_after: [45, day]
+ingest:
+  tool: alpha_engine.extdata.sources_lse.fetch_lse_fundamentals
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - LSE Financial Reports (Long)"
+  keywords: [finance, fundamentals, financial-statements, lse]
+  license: "https://londonstrategicedge.com"
+  spatial_coverage: Global
+  creator: alpha-engine
+  is_based_on: https://www.londonstrategicedge.com/data/
+columns:
+  - name: symbol
+    dtype: VARCHAR
+    description: Instrument ticker
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: report_type
+    dtype: VARCHAR
+    description: Statement family (income | balance | cashflow | ...)
+    schema_org:
+      property_id: "urn:alpha-engine:report_type"
+  - name: period
+    dtype: VARCHAR
+    description: Fiscal period (FY | Q1..Q4)
+    schema_org:
+      property_id: "urn:alpha-engine:fiscal_period"
+  - name: fiscal_year
+    dtype: VARCHAR
+    description: Fiscal year label
+    schema_org:
+      property_id: "urn:alpha-engine:fiscal_year"
+  - name: date
+    dtype: DATE
+    description: Period end date (naive)
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: metric
+    dtype: VARCHAR
+    description: Metric name from the vendor statement JSON
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:metric"
+  - name: val
+    dtype: DOUBLE
+    description: Metric value in reported currency units
+    schema_org:
+      property_id: "urn:alpha-engine:metric_value"

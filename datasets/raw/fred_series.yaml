@@ -1,0 +1,42 @@
+dataset: fred_series
+layer: raw
+version: "1.0"
+description: >
+  Optional FRED macro series (long format; may be empty - FRED is blocked on
+  some networks and is best-effort). Units vary by series (see FRED docs).
+refresh: on_ingest
+origin:
+  kind: file
+  location: factors/fred_series.parquet
+  format: parquet
+  view: fred_series
+ingest:
+  tool: alpha_engine.factors_ingest.fetch_fred
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - FRED Macro Series"
+  keywords: [finance, macro, fred]
+  license: "https://creativecommons.org/publicdomain/mark/1.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: series
+    dtype: VARCHAR
+    description: FRED series id (e.g. DGS10)
+    constraints: {not_null: true, unique_with: [date]}
+    schema_org:
+      property_id: "urn:alpha-engine:fred_series"
+  - name: date
+    dtype: DATE
+    description: Observation date (naive)
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: value
+    dtype: DOUBLE
+    description: Series value (units vary by series)
+    schema_org:
+      property_id: "urn:alpha-engine:fred_value"

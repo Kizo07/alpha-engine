@@ -1,0 +1,22 @@
+id: benchmarks
+group: factors
+order: 6
+description: Benchmark/ETF/index daily bars via yfinance, one file per ticker
+kind: yfinance
+cadence: daily
+retry: {max_attempts: 1, break_transient: null, break_client: null}
+outputs:
+  - dataset: benchmarks
+    path: "benchmarks/{ticker}.parquet"
+    self_written: true
+    empty_columns: [ticker, source, open, high, low, close, adj_close, volume, dividends, splits, date]
+settings:
+  empty_file: _empty.parquet   # total failure: schema-only file keeps the view
+pipeline:
+  items:
+    - {cfg: benchmarks.tickers, default: [], as: ticker}
+  call: history
+  call_args: {period: max, auto_adjust: false, actions: true}
+  decode: frame
+  parse: alpha_engine.ingest:normalize_yahoo
+  parse_args: {ticker: "{ticker}"}

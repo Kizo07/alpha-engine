@@ -1,0 +1,46 @@
+dataset: stg_jkp_factors
+layer: staging
+version: "1.0"
+description: >
+  Typed JKP monthly factors (decimals). Deduplicated on (name, date)
+  keeping the row with the LARGEST n_factors (vendor may emit multiple
+  rows per name/date with different live-portfolio counts). factor_id =
+  'jkp_' || name assigned in the mart.
+origin:
+  kind: dbt
+  model: staging.stg_jkp_factors
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging JKP Factors"
+  keywords: [finance, jkp, staging]
+  license: "https://creativecommons.org/licenses/by-nc/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: jkp_factors_monthly
+columns:
+  - name: name
+    dtype: VARCHAR
+    description: JKP factor/theme name
+    constraints: {not_null: true, unique_with: [date]}
+    schema_org:
+      property_id: "urn:alpha-engine:jkp_name"
+  - name: date
+    dtype: DATE
+    description: Month-end date
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: n_factors
+    dtype: LONG
+    description: Number of underlying portfolios live at date
+    schema_org:
+      property_id: "urn:alpha-engine:jkp_n_factors"
+  - name: ret
+    dtype: DOUBLE
+    description: Monthly factor return, decimal
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:factor_return"

@@ -1,0 +1,31 @@
+id: globalq
+group: ext
+order: 7
+description: Hou-Xue-Zhang q5 factors (daily + monthly), one CSV per year
+kind: http
+cadence: weekly
+ua: ext
+retry: {max_attempts: 3, not_found_ok: true}   # the site hosts recent years only
+timeout_s: [10, 60]
+budget_s: 3300
+outputs:
+  - dataset: globalq_factors
+    empty_columns: [date, factor_id, ret, frequency]
+settings:
+  base: {cfg: ext_data.globalq.base_url, default: "https://global-q.org/uploads/1/2/2/6/122679606"}
+pipeline:
+  items:
+    - product:
+        - list:
+            - {frequency: daily, template: {cfg: ext_data.globalq.daily_template, default: "q5_factors_daily_{y}.csv"}}
+            - {frequency: monthly, template: {cfg: ext_data.globalq.monthly_template, default: "q5_factors_monthly_{y}.csv"}}
+        - {range: {start: {cfg: ext_data.globalq.first_year, default: "{utcnow.year-7}"}, stop: "{utcnow.year}"}, as: y}
+  url: "{s.base|rstrip:/}/{template|fmt}"
+  parse: alpha_engine.extdata.core:parse_globalq_csv
+  parse_args: {year: "{y}"}
+  assign: {frequency: "{frequency}"}
+  combine: concat_ignore_index
+  post:
+    - drop_duplicates: {subset: [frequency, factor_id, date]}
+    - sort_values: [factor_id, date]
+    - reset_index: true

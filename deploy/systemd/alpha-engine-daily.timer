@@ -1,0 +1,11 @@
+[Unit]
+Description=alpha_engine daily refresh, 18:00 local (after US close)
+
+[Timer]
+OnCalendar=*-*-* 18:00:00
+# run at next boot/resume if the machine was off/asleep at 18:00
+Persistent=true
+Unit=alpha-engine-daily.service
+
+[Install]
+WantedBy=timers.target

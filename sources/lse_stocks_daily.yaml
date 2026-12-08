@@ -1,0 +1,29 @@
+# London Strategic Edge vendor client (kind: lse): x-api-key from
+# LSE_API_KEY / the sibling key file (never stored here), P0 retry +
+# circuit-breaker semantics, throttle under the 200 calls/min key cap,
+# strict reporting (budget hit / dead endpoint -> exit 1 in the contract).
+id: lse_stocks_daily
+group: ext
+order: 14
+description: LSE daily 1d OHLCV candles per universe ticker (incremental)
+kind: lse
+builder: alpha_engine.extdata.sources_lse:build_stocks_daily
+cadence: daily
+ua: ext
+report: strict
+on_budget: write           # stalest-first walk: a partial merge converges
+base_url: https://api.londonstrategicedge.com/vault
+auth: {header: x-api-key, loader: "alpha_engine.extdata.sources_lse:load_lse_key"}
+timeout_s: [5, 60]
+retry: {max_attempts: 4}
+rate_limit:
+  min_interval_s: {cfg: ext_data.lse.sleep_s, default: 0.35}
+  calls_per_min: {cfg: ext_data.lse.calls_per_min, default: 170}
+budget_s: {cfg: ext_data.lse.budget_s.lse_stocks_daily, default: 1200}
+disabled_endpoints: {cfg: ext_data.lse.disabled_endpoints, default: []}
+incremental: {key: ticker, date: date, lookback_days: 7}
+outputs:
+  - dataset: lse_stocks_daily
+    empty_columns: [ticker, date, open, high, low, close, volume]
+settings:
+  lookback_days: {cfg: ext_data.lse.incremental_lookback_days, default: 7}

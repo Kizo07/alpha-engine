@@ -1,0 +1,36 @@
+# Fama-French daily factors (3F + 5F + momentum + reversals) merged wide,
+# incl. the daily risk-free rate behind marts.risk_free_daily.
+id: ff
+group: factors
+order: 1
+description: Kenneth French daily research factors + risk-free rate
+kind: http
+cadence: daily
+severity: block            # factors + risk-free: core ops break without it
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true}
+timeout_s: [5, 20]
+outputs:
+  - dataset: ff_factors_daily
+    empty_columns: [date, mkt_rf, smb, hml, rmw, cma, rf, mom, st_rev, lt_rev]
+    empty_float: [mkt_rf, smb, hml, rmw, cma, rf, mom, st_rev, lt_rev]
+settings:
+  base: {cfg: factors.french_base_url}
+pipeline:
+  items:
+    - list:
+        - {file: F-F_Research_Data_Factors_daily_CSV.zip,
+           rename: {Mkt-RF: mkt_rf, SMB: smb, HML: hml, RF: rf}}
+        - {file: F-F_Research_Data_5_Factors_2x3_daily_CSV.zip,
+           rename: {Mkt-RF: mkt_rf, SMB: smb, HML: hml, RMW: rmw, CMA: cma, RF: rf}}
+        - {file: F-F_Momentum_Factor_daily_CSV.zip, rename: {Mom: mom}}
+        - {file: F-F_ST_Reversal_Factor_daily_CSV.zip, rename: {ST_Rev: st_rev}}
+        - {file: F-F_LT_Reversal_Factor_daily_CSV.zip, rename: {LT_Rev: lt_rev}}
+  url: "{s.base|rstrip:/}/{file}"
+  decode: zip_text
+  encoding: latin-1
+  parse: alpha_engine.factors_ingest:parse_french_csv
+  parse_args: {rename: "{rename}"}
+  item_errors: fail          # one missing file fails the merge (previous kept)
+  combine: list
+  post:
+    - call: alpha_engine.factors_ingest:merge_french_frames

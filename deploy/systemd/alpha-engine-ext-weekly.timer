@@ -1,0 +1,10 @@
+[Unit]
+Description=alpha_engine weekly ext alt-data refresh, Saturday 06:00 local
+
+[Timer]
+OnCalendar=Sat *-*-* 06:00:00
+Persistent=true
+Unit=alpha-engine-ext-weekly.service
+
+[Install]
+WantedBy=timers.target

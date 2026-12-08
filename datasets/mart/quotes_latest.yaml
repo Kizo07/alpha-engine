@@ -1,0 +1,53 @@
+dataset: quotes_latest
+layer: mart
+version: "1.0"
+description: >
+  Latest quote per ticker (most recent row by date from staged prices):
+  ticker, date, close, adj_close, volume. Semantically equal to the
+  legacy latest_quotes() raw-view query.
+origin:
+  kind: dbt
+  model: marts.quotes_latest
+  depends_on: [stg_prices]
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Latest Quotes (US Equities)"
+  keywords: [finance, equities, quotes, eod]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: prices
+columns:
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker, dash-normalized
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: date
+    dtype: DATE
+    description: Date of the latest available row
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: close
+    dtype: DOUBLE
+    description: Latest close price (unadjusted)
+    constraints: {not_null: true}
+    tests: [not_null, not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:close"
+  - name: adj_close
+    dtype: DOUBLE
+    description: Latest adjusted close
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:adj_close"
+  - name: volume
+    dtype: DOUBLE
+    description: Latest session share volume
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:volume"

@@ -1,0 +1,30 @@
+id: macro_sentiment
+group: ext
+order: 11
+description: EPU (US monthly), geopolitical risk, Shiller CAPE / S&P level
+kind: http
+cadence: weekly
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true}
+timeout_s: [5, 20]
+budget_s: 3300
+outputs:
+  - dataset: macro_sentiment
+    empty_columns: [series, date, value]
+pipeline:
+  items:
+    - list:
+        - {name: epu, url: "https://www.policyuncertainty.com/media/US_Policy_Uncertainty_Data.xlsx",
+           parse: "alpha_engine.extdata.sources_factors:parse_epu_xlsx"}
+        - {name: gpr, url: "https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls",
+           parse: "alpha_engine.extdata.sources_factors:parse_gpr_xls"}
+        - {name: shiller, url: "http://www.econ.yale.edu/~shiller/data/ie_data.xls",
+           parse: "alpha_engine.extdata.sources_factors:parse_shiller_xls"}
+  url: "{url}"
+  decode: bytes
+  parse: alpha_engine.extdata.sources_factors:parse_epu_xlsx
+  combine: concat_ignore_index
+  post:
+    - dropna: true
+    - drop_duplicates: {subset: [series, date]}
+    - sort_values: [series, date]
+    - reset_index: true

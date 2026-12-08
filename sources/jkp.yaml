@@ -1,0 +1,17 @@
+id: jkp
+group: factors
+order: 5
+description: Jensen-Kelly-Pedersen global factors (USA, monthly, value-weighted)
+kind: http
+cadence: daily
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true}
+timeout_s: [5, 20]
+outputs:
+  - dataset: jkp_factors_monthly
+    empty_columns: [location, name, freq, weighting, n_factors, date, ret]
+pipeline:
+  url: "{cfg.factors.jkp_url}"
+  decode: zip_text
+  parse: alpha_engine.factors_ingest:parse_jkp_csv
+  item_errors: fail
+  combine: single

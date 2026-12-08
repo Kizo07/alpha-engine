@@ -1,0 +1,22 @@
+# alpha_engine weekly alt-data refresh (edgar, form4, 13F, finra, cftc,
+# pageviews, ...; LSE excluded -- the daily job owns it) + build
+# --skip-ingest -> latest_ext_weekly.json. Installed by deploy/install.sh
+# (@REPO@ -> checkout path).
+[Unit]
+Description=alpha_engine weekly ext alt-data refresh
+Documentation=file://@REPO@/docs/OPERATIONS.md
+
+[Service]
+Type=oneshot
+Environment=REPO=@REPO@
+WorkingDirectory=@REPO@
+ExecStart=/bin/bash ${REPO}/scripts/ext_refresh.sh
+# script budget 6 h (1 h per source, 1 h lock wait); backstop above it
+TimeoutStartSec=6h15min
+TimeoutStopSec=120
+KillMode=control-group
+Nice=15
+IOSchedulingClass=idle
+MemoryHigh=3G
+MemoryMax=4G
+MemorySwapMax=1G

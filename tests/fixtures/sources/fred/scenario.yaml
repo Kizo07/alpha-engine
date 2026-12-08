@@ -1,0 +1,12 @@
+call: factors
+source: fred
+routes:
+- url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLH0A0HYM2
+  status: 200
+  file: BAMLH0A0HYM2.csv
+- url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=BAMLC0A0CM
+  status: 200
+  file: BAMLC0A0CM.csv
+- url: https://fred.stlouisfed.org/graph/fredgraph.csv?id=UMCSENT
+  status: 200
+  file: UMCSENT.csv

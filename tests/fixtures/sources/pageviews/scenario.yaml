@@ -1,0 +1,176 @@
+call: ext
+source: pageviews
+routes:
+- url: https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&redirects=1&titles=Apple+Inc.%7CBerkshire+Hathaway%7CMicrosoft%7CProcter+%26+Gamble
+  status: 200
+  json:
+    batchcomplete: true
+    query:
+      redirects:
+      - from: Berkshire Hathaway
+        to: Berkshire Hathaway Inc.
+      pages:
+      - pageid: 856
+        ns: 0
+        title: Apple Inc.
+      - pageid: 19001
+        ns: 0
+        title: Microsoft
+      - pageid: 4560
+        ns: 0
+        title: Berkshire Hathaway Inc.
+      - ns: 0
+        title: Procter & Gamble
+        missing: true
+- url: https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Apple_Inc./monthly/20150701/20261031
+  status: 200
+  json:
+    items:
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026010100'
+      access: all-access
+      agent: user
+      views: 1000
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026020100'
+      access: all-access
+      agent: user
+      views: 2000
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026030100'
+      access: all-access
+      agent: user
+      views: 3000
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026040100'
+      access: all-access
+      agent: user
+      views: 4000
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026050100'
+      access: all-access
+      agent: user
+      views: 5000
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026060100'
+      access: all-access
+      agent: user
+      views: 6000
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026070100'
+      access: all-access
+      agent: user
+      views: 7000
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026080100'
+      access: all-access
+      agent: user
+      views: 8000
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026090100'
+      access: all-access
+      agent: user
+      views: 9000
+    - project: en.wikipedia
+      article: Apple_Inc.
+      granularity: monthly
+      timestamp: '2026100100'
+      access: all-access
+      agent: user
+      views: 10000
+- url: https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Berkshire_Hathaway_Inc./monthly/20150701/20261031
+  status: 200
+  json:
+    items:
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026010100'
+      access: all-access
+      agent: user
+      views: 300
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026020100'
+      access: all-access
+      agent: user
+      views: 600
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026030100'
+      access: all-access
+      agent: user
+      views: 900
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026040100'
+      access: all-access
+      agent: user
+      views: 1200
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026050100'
+      access: all-access
+      agent: user
+      views: 1500
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026060100'
+      access: all-access
+      agent: user
+      views: 1800
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026070100'
+      access: all-access
+      agent: user
+      views: 2100
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026080100'
+      access: all-access
+      agent: user
+      views: 2400
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026090100'
+      access: all-access
+      agent: user
+      views: 2700
+    - project: en.wikipedia
+      article: Berkshire_Hathaway_Inc.
+      granularity: monthly
+      timestamp: '2026100100'
+      access: all-access
+      agent: user
+      views: 3000
+- url: https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Microsoft/monthly/20150701/20261031
+  status: 404
+  json:
+    title: Not found.

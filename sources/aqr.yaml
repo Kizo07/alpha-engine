@@ -1,0 +1,22 @@
+id: aqr
+group: factors
+order: 4
+description: AQR monthly factor workbooks (QMJ, BAB, HML-devil), USA column
+kind: http
+cadence: daily
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true}
+timeout_s: [5, 20]
+outputs:
+  - dataset: aqr_factors_monthly
+    empty_columns: [factor_id, date, ret]
+pipeline:
+  items:
+    - {cfg: factors.aqr}          # {key: qmj, value: <url>} per workbook
+  url: "{value}"
+  decode: bytes
+  parse: alpha_engine.factors_ingest:parse_aqr_sheet
+  parse_args: {factor_id: "{key}_us"}
+  if_empty: empty
+  post:
+    - sort_values: [factor_id, date]
+    - reset_index: true

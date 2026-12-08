@@ -1,0 +1,116 @@
+dataset: prices
+layer: raw
+version: "1.1"
+description: >
+  Daily EOD OHLCV + adjusted close + dividends + splits for all universe
+  tickers, one parquet file per ticker under data/prices/. Dates are naive
+  (timezone stripped at ingest). Stooq-sourced rows are UNADJUSTED
+  (adj_close = close); see column `source`. Vendor bad prints are dropped
+  in the view (origin.bad_prints): an isolated one-day close at <= 10 % of
+  both neighbouring closes that reverts the next trading day (9 LSE rows,
+  2007-2010, e.g. 0.01 closes); the parquet files keep them.
+refresh: on_ingest
+origin:
+  kind: file
+  location: prices/*.parquet
+  format: parquet
+  view: prices
+  union_by_name: true
+  # Owner-approved (P5) vendor bad-print filter, applied inside the raw view
+  # so stg_prices, the snapshot panels and every raw `prices` reader drop the
+  # same rows (a dropped row reads as a missing day; panels forward-fill).
+  # Rule: close <= 10 % of BOTH the previous and the next close of the same
+  # ticker (a > 90 % one-day drop) AND the next close is back within a factor
+  # 2 of the previous one (the move reverts). Real crashes do not revert;
+  # penny periods (CHTR 2009) have penny neighbours. 2026-11 store: exactly
+  # 9 rows, all LSE: VRTX 2007-02-15, CNP 2007-04-05, OMC 2007-08-09,
+  # WSM 2008-03-14, NVR 2008-06-11, ERIE 2008-10-10, ACN/CASY/CNP 2010-05-06.
+  bad_prints:
+    partition_by: [ticker]
+    order_by: date
+    value: close
+    where: >-
+      prev_close > 0 AND next_close > 0
+      AND close <= 0.10 * prev_close AND close <= 0.10 * next_close
+      AND next_close BETWEEN 0.5 * prev_close AND 2.0 * prev_close
+  freshness:
+    loaded_at_field: date
+    warn_after: [4, day]
+ingest:
+  tool: alpha_engine.ingest.ingest_tickers
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Raw Daily Prices (US Equities)"
+  keywords: [finance, equities, ohlcv, us-market, eod]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker, dash-normalized (BRK-B)
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: source
+    dtype: VARCHAR
+    description: Download source ('yahoo' | 'stooq'); legacy rows default to 'yahoo' at staging
+    schema_org:
+      property_id: "urn:alpha-engine:source"
+  - name: date
+    dtype: DATE
+    description: Trading date (naive)
+    constraints: {not_null: true, unique_with: [ticker]}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: open
+    dtype: DOUBLE
+    description: Session open price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:open"
+  - name: high
+    dtype: DOUBLE
+    description: Session high price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:high"
+  - name: low
+    dtype: DOUBLE
+    description: Session low price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:low"
+  - name: close
+    dtype: DOUBLE
+    description: Session close price (unadjusted)
+    constraints: {not_null: true}
+    tests: [not_null, not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:close"
+  - name: adj_close
+    dtype: DOUBLE
+    description: Split- and dividend-adjusted close (Yahoo basis); equals close for stooq rows
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:adj_close"
+  - name: volume
+    dtype: DOUBLE
+    description: Session share volume
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:volume"
+  - name: dividends
+    dtype: DOUBLE
+    description: Cash dividend per share on the ex-date
+    schema_org:
+      property_id: "urn:alpha-engine:dividend"
+  - name: splits
+    dtype: DOUBLE
+    description: Split ratio on the split date (0 = none)
+    schema_org:
+      property_id: "urn:alpha-engine:split_ratio"

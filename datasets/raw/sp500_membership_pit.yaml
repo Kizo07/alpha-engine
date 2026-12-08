@@ -1,0 +1,40 @@
+dataset: sp500_membership_pit
+layer: raw
+version: '1.0'
+description: 'Point-in-time S&P500 membership long panel: one row per (snapshot date, constituent ticker)
+  from Wayback Machine snapshots of the Wikipedia constituents page. Enables survivorship-bias-free backtests.'
+refresh: on_ingest
+origin:
+  kind: file
+  location: meta/sp500_membership_pit.parquet
+  format: parquet
+  view: sp500_membership_pit
+ingest:
+  tool: alpha_engine.extdata.universe_pit.fetch_universe_pit
+  cadence: monthly
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Sp500 Membership Pit
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "https://en.wikipedia.org/wiki/Wikipedia:Copyrights (CC BY-SA)"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: snapshot_date
+  dtype: DATE
+  description: Snapshot date (month granularity)
+  schema_org:
+    property_id: urn:alpha-engine:snapshot_date
+  constraints:
+    not_null: true
+- name: ticker
+  dtype: VARCHAR
+  description: Constituent ticker as printed (normalized)
+  schema_org:
+    property_id: urn:alpha-engine:ticker
+  constraints:
+    not_null: true

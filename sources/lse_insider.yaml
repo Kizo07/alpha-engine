@@ -1,0 +1,25 @@
+id: lse_insider
+group: ext
+order: 17
+description: LSE insider transactions, day-sliced incremental (not 13F)
+kind: lse
+builder: alpha_engine.extdata.sources_lse:build_insider
+cadence: daily
+ua: ext
+report: strict
+on_budget: write           # stalest-first walk: a partial merge converges
+base_url: https://api.londonstrategicedge.com/vault
+auth: {header: x-api-key, loader: "alpha_engine.extdata.sources_lse:load_lse_key"}
+timeout_s: [5, 60]
+retry: {max_attempts: 4}
+rate_limit:
+  min_interval_s: {cfg: ext_data.lse.sleep_s, default: 0.35}
+  calls_per_min: {cfg: ext_data.lse.calls_per_min, default: 170}
+budget_s: {cfg: ext_data.lse.budget_s.lse_insider, default: 300}
+disabled_endpoints: {cfg: ext_data.lse.disabled_endpoints, default: []}
+incremental: {key: symbol, date: transaction_date, lookback_days: 7}
+outputs:
+  - dataset: lse_insider_trades
+    empty_columns: [symbol, transaction_date, form_type, reporting_name, securities_transacted, price]
+settings:
+  lookback_days: {cfg: ext_data.lse.incremental_lookback_days, default: 7}

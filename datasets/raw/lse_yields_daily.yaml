@@ -1,0 +1,48 @@
+dataset: lse_yields_daily
+layer: raw
+version: "1.0"
+description: >
+  London Strategic Edge daily government-bond yield series
+  (default US10Y/US2Y/US30Y/US5Y/DE10Y/GB10Y/JP10Y; incremental).
+  Complements (never replaces) the Treasury CMT `ust_yields_daily` pipeline.
+refresh: on_ingest
+origin:
+  kind: file
+  location: lse/yields_daily.parquet
+  format: parquet
+  view: lse_yields_daily
+  union_by_name: true
+  freshness:
+    loaded_at_field: date
+    warn_after: [8, day]
+ingest:
+  tool: alpha_engine.extdata.sources_lse.fetch_lse_yields_daily
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - LSE Daily Bond Yields"
+  keywords: [finance, rates, yields, bonds, lse]
+  license: "https://londonstrategicedge.com"
+  spatial_coverage: Global
+  creator: alpha-engine
+  is_based_on: https://www.londonstrategicedge.com/data/
+columns:
+  - name: symbol
+    dtype: VARCHAR
+    description: Yield series symbol (tenor code, e.g. US10Y)
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:yield_symbol"
+  - name: date
+    dtype: DATE
+    description: Observation date (naive)
+    constraints: {not_null: true, unique_with: [symbol]}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: value
+    dtype: DOUBLE
+    description: Yield value in percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_value"

@@ -1,0 +1,21 @@
+call: ext
+source: edgar
+tickers:
+- AAPL
+- MSFT
+- BRK-B
+- PG
+- ZZZZ
+routes:
+- url: https://www.sec.gov/files/company_tickers.json
+  status: 200
+  file: company_tickers.json
+- url: https://data.sec.gov/api/xbrl/companyfacts/CIK0000320193.json
+  status: 200
+  file: facts_AAPL.json
+- url: https://data.sec.gov/api/xbrl/companyfacts/CIK0000080424.json
+  status: 200
+  file: facts_PG.json
+- url: https://data.sec.gov/api/xbrl/companyfacts/CIK0001067983.json
+  status: 404
+  text: Not Found

@@ -1,0 +1,9 @@
+call: ext
+source: fomc
+routes:
+- url: https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm
+  status: 200
+  file: cal.html
+- url: https://www.federalreserve.gov/monetarypolicy/fomc_historical_year.htm?year=2020
+  status: 200
+  file: 2020.html

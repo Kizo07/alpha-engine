@@ -1,0 +1,65 @@
+dataset: thirteenf_holdings
+layer: raw
+version: '1.0'
+description: Latest 13F-HR holdings for configured institutional filers (SEC offers no bulk free dump;
+  we walk each filer's submissions).
+refresh: on_ingest
+origin:
+  kind: file
+  location: fundamentals/thirteenf_holdings.parquet
+  format: parquet
+  view: thirteenf_holdings
+ingest:
+  tool: alpha_engine.extdata.sources_edgar.fetch_thirteenf
+  cadence: quarterly
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Thirteenf Holdings
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "public records; https://www.sec.gov/disclaimer"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: institution_cik
+  dtype: LONG
+  description: Filer CIK
+  schema_org:
+    property_id: urn:alpha-engine:institution_cik
+  constraints:
+    not_null: true
+- name: institution_name
+  dtype: VARCHAR
+  description: Filer short name
+  schema_org:
+    property_id: urn:alpha-engine:institution_name
+- name: period_of_report
+  dtype: DATE
+  description: Holdings period end
+  schema_org:
+    property_id: urn:alpha-engine:period_of_report
+  constraints:
+    not_null: true
+- name: cusip
+  dtype: VARCHAR
+  description: Holding CUSIP
+  schema_org:
+    property_id: urn:alpha-engine:cusip
+- name: name_of_issuer
+  dtype: VARCHAR
+  description: Issuer name
+  schema_org:
+    property_id: urn:alpha-engine:name_of_issuer
+- name: shares
+  dtype: DOUBLE
+  description: Share count held
+  schema_org:
+    property_id: urn:alpha-engine:shares
+- name: value_usd
+  dtype: DOUBLE
+  description: Holding value USD
+  schema_org:
+    property_id: urn:alpha-engine:value_usd

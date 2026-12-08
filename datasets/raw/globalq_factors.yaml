@@ -1,0 +1,52 @@
+dataset: globalq_factors
+layer: raw
+version: '1.0'
+description: Hou-Xue-Zhang q5 factor + mispricing factors (global-q.org), long format, DECIMAL returns,
+  ids prefixed gq_. Daily and monthly rows distinguished by frequency.
+refresh: on_ingest
+origin:
+  kind: file
+  location: ext/globalq_factors.parquet
+  format: parquet
+  view: globalq_factors
+ingest:
+  tool: alpha_engine.extdata.sources_factors.fetch_globalq
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Globalq Factors
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "https://global-q.org/ (free for research; cite Hou-Xue-Zhang)"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: date
+  dtype: DATE
+  description: date
+  schema_org:
+    property_id: urn:alpha-engine:date
+  constraints:
+    not_null: true
+- name: factor_id
+  dtype: VARCHAR
+  description: gq_-prefixed factor id
+  schema_org:
+    property_id: urn:alpha-engine:factor_id
+  constraints:
+    not_null: true
+- name: ret
+  dtype: DOUBLE
+  description: Factor return, decimal
+  schema_org:
+    property_id: urn:alpha-engine:ret
+- name: frequency
+  dtype: VARCHAR
+  description: daily | monthly
+  schema_org:
+    property_id: urn:alpha-engine:frequency
+  constraints:
+    not_null: true

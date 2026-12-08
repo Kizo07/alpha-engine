@@ -1,0 +1,25 @@
+id: cftc
+group: ext
+order: 10
+description: CFTC commitments of traders, legacy futures-only report, per year
+kind: http
+cadence: weekly
+ua: ext
+retry: {max_attempts: 1, not_found_ok: true}   # 404 = year not published
+timeout_s: [10, 90]
+budget_s: 3300
+outputs:
+  - dataset: cftc_cot
+    empty_columns: [market_and_exchange_names, cftc_contract_market_code, open_interest_all, noncomm_positions_long_all, noncomm_positions_short_all, comm_positions_long_all, comm_positions_short_all, report_date]
+pipeline:
+  items:
+    - {range: {start: {cfg: ext_data.cftc.first_year, default: 2010}, stop: "{utcnow.year}"}, as: year}
+  # legacy report: the only one with the (non)commercial long/short
+  # columns of datasets/raw/cftc_cot.yaml (the disaggregated report
+  # splits traders into producer/swap/managed-money instead)
+  url: "https://www.cftc.gov/files/dea/history/deacot{year}.zip"
+  decode: bytes
+  parse: alpha_engine.extdata.sources_market:parse_cftc_zip
+  combine: concat_ignore_index
+  post:
+    - call: alpha_engine.extdata.sources_market:finalize_cftc

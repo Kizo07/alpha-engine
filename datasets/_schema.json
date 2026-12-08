@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "alpha_engine dataset spec",
+  "description": "Single source of truth for a dataset. NOTE: 'constraints' are contract documentation and dbt-test inputs only; raw relations are DuckDB views and carry no DDL constraints.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["dataset", "layer", "version", "description", "origin", "columns"],
+  "properties": {
+    "dataset": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+    "layer": {"enum": ["raw", "staging", "mart"]},
+    "version": {"type": "string", "pattern": "^[0-9]+\\.[0-9]+$"},
+    "description": {"type": "string"},
+    "refresh": {"enum": ["manual", "on_ingest", "on_build"], "default": "manual"},
+    "origin": {
+      "type": "object",
+      "oneOf": [
+        {
+          "properties": {
+            "kind": {"const": "file"},
+            "location": {"type": "string", "pattern": "^[A-Za-z0-9_/. *-]+$", "description": "data-root-relative POSIX glob"},
+            "format": {"const": "parquet"},
+            "view": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "description": "DuckDB view name"},
+            "union_by_name": {"type": "boolean", "default": true},
+            "bad_prints": {
+              "type": "object",
+              "description": "Vendor bad-print filter applied inside the raw view (every reader honours it): rows where `where` holds are dropped. `where` is a SQL predicate over the row's columns plus prev_<value>/next_<value> (the neighbouring rows' `value` within `partition_by`, ordered by `order_by`); NULL neighbours never match.",
+              "properties": {
+                "partition_by": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"}},
+                "order_by": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                "value": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+                "where": {"type": "string", "minLength": 1}
+              },
+              "required": ["partition_by", "order_by", "value", "where"],
+              "additionalProperties": false
+            },
+            "freshness": {
+              "type": "object",
+              "properties": {
+                "loaded_at_field": {"type": "string"},
+                "warn_after": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "prefixItems": [{"type": "number"}, {"type": "string"}],
+                  "items": false
+                }
+              },
+              "required": ["loaded_at_field", "warn_after"]
+            }
+          },
+          "required": ["kind", "location", "format", "view"],
+          "additionalProperties": false
+        },
+        {
+          "properties": {
+            "kind": {"const": "dbt"},
+            "model": {"type": "string", "pattern": "^[a-z][a-z0-9_]*(\\.[a-z][a-z0-9_]*)?$", "description": "dbt relation (schema.name or model name)"},
+            "depends_on": {"type": "array", "items": {"type": "string"}}
+          },
+          "required": ["kind", "model"],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "ingest": {
+      "type": "object",
+      "properties": {
+        "tool": {"type": "string"},
+        "cadence": {"type": "string"}
+      },
+      "required": ["tool", "cadence"],
+      "additionalProperties": false
+    },
+    "schema_org": {
+      "type": "object",
+      "required": ["type", "name"],
+      "properties": {
+        "type": {"const": "Dataset"},
+        "name": {"type": "string"},
+        "keywords": {"type": "array", "items": {"type": "string"}},
+        "license": {"type": "string"},
+        "spatial_coverage": {"type": "string"},
+        "creator": {"type": "string"},
+        "is_based_on": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "columns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "dtype", "description"],
+        "properties": {
+          "name": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$"},
+          "dtype": {"enum": ["DATE", "TIMESTAMP", "VARCHAR", "DOUBLE", "LONG", "BOOLEAN"]},
+          "description": {"type": "string"},
+          "nullable": {"type": "boolean", "default": true},
+          "constraints": {
+            "type": "object",
+            "properties": {
+              "not_null": {"type": "boolean"},
+              "unique": {"type": "boolean"},
+              "unique_with": {"type": "array", "items": {"type": "string"}}
+            },
+            "additionalProperties": false
+          },
+          "tests": {
+            "type": "array",
+            "items": {"enum": ["not_null", "not_negative"]}
+          },
+          "schema_org": {
+            "type": "object",
+            "required": ["property_id"],
+            "properties": {
+              "property_id": {"type": "string", "description": "schema.org URL when an honest mapping exists, else urn:alpha-engine:*"},
+              "value_reference": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  }
+}

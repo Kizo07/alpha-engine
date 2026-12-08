@@ -1,0 +1,35 @@
+# alpha-engined: the ONE shared MCP daemon every agent's stdio shim talks to
+# (`python -m alpha_engine.mcp_server` -> Unix socket -> this service).
+# Installed by deploy/install.sh, which replaces @REPO@ with the checkout
+# path. Do not edit the installed copy. See docs/OPERATIONS.md ("Daemon").
+[Unit]
+Description=alpha_engine shared MCP daemon (alpha-engined)
+Documentation=file://@REPO@/docs/OPERATIONS.md
+
+[Service]
+Type=simple
+WorkingDirectory=@REPO@
+Environment=PYTHONUNBUFFERED=1
+# Default endpoint: $XDG_RUNTIME_DIR/alpha-engine/<hash(repo, data dir)>.sock,
+# the same path every shim computes. --wait-lock: if a shim-spawned daemon
+# still holds the endpoint, wait for it to exit instead of crash-looping.
+ExecStart=@REPO@/.venv/bin/python -m alpha_engine.daemon serve --wait-lock
+Restart=always
+RestartSec=2
+# Stop: SIGTERM to the daemon only (mixed); it stops accepting, drains
+# in-flight requests for <= daemon.drain_s (15 s), kills its heavy workers
+# and the forkserver, closes the shared renderer, removes its sockets and
+# exits 0. Whatever is left in the cgroup after that (or after
+# TimeoutStopSec) gets SIGKILL from systemd.
+KillMode=mixed
+TimeoutStopSec=30
+# Budget (docs/P1_LOADTEST.md): daemon + forkserver ~0.6 GB, heavy calls
+# admitted against daemon.memory_budget_gb (5 GB). Throttle at 6 G, hard
+# stop at 7 G, little swap; the shims reconnect after a restart.
+MemoryHigh=6G
+MemoryMax=7G
+MemorySwapMax=1G
+OOMPolicy=continue
+
+[Install]
+WantedBy=default.target

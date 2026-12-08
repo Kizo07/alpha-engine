@@ -1,0 +1,12 @@
+call: ext
+source: macro_sentiment
+routes:
+- url: https://www.policyuncertainty.com/media/US_Policy_Uncertainty_Data.xlsx
+  status: 200
+  file: epu.xlsx
+- url: https://www.matteoiacoviello.com/gpr_files/data_gpr_export.xls
+  status: 200
+  file: gpr.xls
+- url: http://www.econ.yale.edu/~shiller/data/ie_data.xls
+  status: 200
+  file: ie_data.xls

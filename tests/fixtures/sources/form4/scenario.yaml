@@ -1,0 +1,21 @@
+call: ext
+source: form4
+routes:
+- url: https://data.sec.gov/submissions/CIK0000320193.json
+  status: 200
+  file: sub_AAPL.json
+- url: https://www.sec.gov/Archives/edgar/data/320193/000114036126043484/form4.xml
+  status: 200
+  file: f1.xml
+- url: https://www.sec.gov/Archives/edgar/data/320193/000114036126043484/xslF345X06/form4.xml
+  status: 200
+  file: f1_xsl.html
+- url: https://www.sec.gov/Archives/edgar/data/320193/000114036126042149/form4.xml
+  status: 200
+  file: f2.xml
+- url: https://data.sec.gov/submissions/CIK0001067983.json
+  status: 200
+  file: sub_BRK.json
+- url: https://data.sec.gov/submissions/CIK0000789019.json
+  status: 200
+  file: sub_MSFT.json

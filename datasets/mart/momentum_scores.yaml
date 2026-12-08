@@ -1,0 +1,55 @@
+dataset: momentum_scores
+layer: mart
+version: "1.0"
+description: >
+  INFORMATIONAL momentum factor: trailing-N-trading-row cumulative returns
+  (compounded log returns, row-based windows, calendar gaps ignored) and
+  cross-sectional rank by mom_126d. Matches Python price/price.shift(N)-1
+  only on gap-free series; backtests remain authoritative (see plan §13).
+origin:
+  kind: dbt
+  model: marts.momentum_scores
+  depends_on: [returns_daily]
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Momentum Scores (US Equities)"
+  keywords: [finance, equities, momentum, factor]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: prices
+columns:
+  - name: date
+    dtype: DATE
+    description: Trading date (naive)
+    constraints: {not_null: true, unique_with: [ticker]}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker, dash-normalized
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: mom_63d
+    dtype: DOUBLE
+    description: Trailing 63-trading-row cumulative return
+    schema_org:
+      property_id: "urn:alpha-engine:mom_63d"
+  - name: mom_126d
+    dtype: DOUBLE
+    description: Trailing 126-trading-row cumulative return
+    schema_org:
+      property_id: "urn:alpha-engine:mom_126d"
+  - name: mom_252d
+    dtype: DOUBLE
+    description: Trailing 252-trading-row cumulative return
+    schema_org:
+      property_id: "urn:alpha-engine:mom_252d"
+  - name: rank_126d
+    dtype: LONG
+    description: Cross-sectional rank (1 = best) by mom_126d per date
+    schema_org:
+      property_id: "urn:alpha-engine:rank_126d"

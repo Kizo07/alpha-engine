@@ -1,0 +1,55 @@
+dataset: earnings_dates
+layer: raw
+version: '1.0'
+description: Earnings announcement dates (+EPS estimate/actual/surprise when available) per ticker via
+  yfinance get_earnings_dates.
+refresh: on_ingest
+origin:
+  kind: file
+  location: ext/earnings_dates.parquet
+  format: parquet
+  view: earnings_dates
+ingest:
+  tool: alpha_engine.extdata.sources_market.fetch_earnings_dates
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Earnings Dates
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "Yahoo Finance terms of use; research use"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: ticker
+  dtype: VARCHAR
+  description: Yahoo-style ticker
+  schema_org:
+    property_id: urn:alpha-engine:ticker
+  constraints:
+    not_null: true
+- name: earnings_date
+  dtype: TIMESTAMP
+  description: Announcement datetime (naive UTC)
+  schema_org:
+    property_id: urn:alpha-engine:earnings_date
+  constraints:
+    not_null: true
+- name: eps_estimate
+  dtype: DOUBLE
+  description: Consensus EPS estimate
+  schema_org:
+    property_id: urn:alpha-engine:eps_estimate
+- name: reported_eps
+  dtype: DOUBLE
+  description: Reported EPS
+  schema_org:
+    property_id: urn:alpha-engine:reported_eps
+- name: surprise_pct
+  dtype: DOUBLE
+  description: Surprise percent
+  schema_org:
+    property_id: urn:alpha-engine:surprise_pct

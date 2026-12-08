@@ -1,0 +1,37 @@
+dataset: stg_ticker_stats
+layer: staging
+version: "1.0"
+description: >
+  Cleaned liquidity stats: typed columns, deduplicated on ticker.
+origin:
+  kind: dbt
+  model: staging.stg_ticker_stats
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging Ticker Liquidity Stats"
+  keywords: [finance, liquidity, staging]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: ticker_stats
+columns:
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: last_price
+    dtype: DOUBLE
+    description: Last observed price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:last_price"
+  - name: avg_dollar_volume
+    dtype: DOUBLE
+    description: Mean daily close*volume over trailing 3 months
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:avg_dollar_volume"

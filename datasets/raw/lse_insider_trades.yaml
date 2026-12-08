@@ -1,0 +1,65 @@
+dataset: lse_insider_trades
+layer: raw
+version: "1.0"
+description: >
+  London Strategic Edge insider transactions (Form 3/4/5 feed), daily
+  incremental slice with overlap. INSIDER activity only — NOT 13F
+  institutional holdings; `thirteenf_holdings` stays canonical for that.
+refresh: on_ingest
+origin:
+  kind: file
+  location: lse/insider_trades.parquet
+  format: parquet
+  view: lse_insider_trades
+  union_by_name: true
+  freshness:
+    loaded_at_field: transaction_date
+    warn_after: [8, day]
+ingest:
+  tool: alpha_engine.extdata.sources_lse.fetch_lse_insider
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - LSE Insider Transactions"
+  keywords: [finance, insider, transactions, lse]
+  license: "https://londonstrategicedge.com"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: https://www.londonstrategicedge.com/data/
+columns:
+  - name: symbol
+    dtype: VARCHAR
+    description: Instrument ticker
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: transaction_date
+    dtype: DATE
+    description: Transaction date (naive)
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:transaction_date"
+  - name: form_type
+    dtype: VARCHAR
+    description: SEC form (3 | 4 | 5)
+    schema_org:
+      property_id: "urn:alpha-engine:form_type"
+  - name: reporting_name
+    dtype: VARCHAR
+    description: Reporting insider name
+    schema_org:
+      property_id: "urn:alpha-engine:reporting_name"
+  - name: securities_transacted
+    dtype: DOUBLE
+    description: Shares transacted
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:securities_transacted"
+  - name: price
+    dtype: DOUBLE
+    description: Transaction price per share
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:transaction_price"

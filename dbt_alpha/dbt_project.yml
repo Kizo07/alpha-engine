@@ -1,0 +1,17 @@
+name: alpha_engine
+version: "1.0.0"
+config-version: 2
+profile: alpha_engine
+
+model-paths: ["models"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  alpha_engine:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

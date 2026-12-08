@@ -1,0 +1,49 @@
+dataset: stg_globalq_factors
+layer: staging
+version: '1.0'
+description: Typed q-factor rows (often EMPTY until `ext refresh --source globalq`). Decimal returns.
+origin:
+  kind: dbt
+  model: staging.stg_globalq_factors
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Staging GlobalQ Factors
+  keywords:
+  - finance
+  - q-factors
+  - staging
+  license: "https://global-q.org/ (free for research)"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: globalq_factors
+columns:
+- name: date
+  dtype: DATE
+  description: Observation date
+  schema_org:
+    property_id: urn:alpha-engine:date
+  constraints:
+    not_null: true
+    unique_with:
+    - factor_id
+    - frequency
+- name: factor_id
+  dtype: VARCHAR
+  description: gq_-prefixed factor id
+  schema_org:
+    property_id: urn:alpha-engine:factor_id
+  constraints:
+    not_null: true
+- name: ret
+  dtype: DOUBLE
+  description: Factor return, decimal
+  schema_org:
+    property_id: urn:alpha-engine:ret
+- name: frequency
+  dtype: VARCHAR
+  description: daily | monthly
+  schema_org:
+    property_id: urn:alpha-engine:frequency
+  constraints:
+    not_null: true

@@ -1,0 +1,13 @@
+alpha_engine:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Run from the repo root, or set ALPHA_ENGINE_DB to an absolute path
+      # (the alpha-engine CLI always sets it).
+      path: "{{ env_var('ALPHA_ENGINE_DB', 'data/catalog.db') }}"
+      threads: 4
+      # raw views hold catalog-relative parquet paths (relocatable
+      # snapshots); the CLI sets ALPHA_ENGINE_DB_DIR to the catalog's dir
+      settings:
+        file_search_path: "{{ env_var('ALPHA_ENGINE_DB_DIR', 'data') }}"

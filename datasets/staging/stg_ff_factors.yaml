@@ -1,0 +1,71 @@
+dataset: stg_ff_factors
+layer: staging
+version: "1.0"
+description: >
+  Fama-French daily factors in DECIMAL units (raw percent / 100); sentinels
+  already NULL in raw. rmw/cma/mom/st_rev/lt_rev NULL before their start.
+origin:
+  kind: dbt
+  model: staging.stg_ff_factors
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging Fama-French Daily Factors"
+  keywords: [finance, fama-french, staging]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: ff_factors_daily
+columns:
+  - name: date
+    dtype: DATE
+    description: Trading date
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: mkt_rf
+    dtype: DOUBLE
+    description: Market excess return, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:mkt_rf"
+  - name: smb
+    dtype: DOUBLE
+    description: SMB, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:smb"
+  - name: hml
+    dtype: DOUBLE
+    description: HML, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:hml"
+  - name: rmw
+    dtype: DOUBLE
+    description: RMW, decimal (1963+)
+    schema_org:
+      property_id: "urn:alpha-engine:rmw"
+  - name: cma
+    dtype: DOUBLE
+    description: CMA, decimal (1963+)
+    schema_org:
+      property_id: "urn:alpha-engine:cma"
+  - name: rf
+    dtype: DOUBLE
+    description: Risk-free daily return, decimal (NULL before 1926-07-01)
+    schema_org:
+      property_id: "urn:alpha-engine:rf"
+  - name: mom
+    dtype: DOUBLE
+    description: Momentum, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:mom"
+  - name: st_rev
+    dtype: DOUBLE
+    description: Short-term reversal, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:st_rev"
+  - name: lt_rev
+    dtype: DOUBLE
+    description: Long-term reversal, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:lt_rev"

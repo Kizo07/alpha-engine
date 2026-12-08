@@ -1,0 +1,98 @@
+dataset: form4_transactions
+layer: raw
+version: '1.0'
+description: Form 4 insider non-derivative transactions parsed from the raw EDGAR ownership XML (universe
+  issuers, filings of the lookback window, incremental by accession).
+refresh: on_ingest
+origin:
+  kind: file
+  location: fundamentals/form4_transactions.parquet
+  format: parquet
+  view: form4_transactions
+ingest:
+  tool: alpha_engine.extdata.sources_edgar.fetch_form4
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Form4 Transactions
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "public records; https://www.sec.gov/disclaimer"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: ticker
+  dtype: VARCHAR
+  description: Issuer ticker
+  schema_org:
+    property_id: urn:alpha-engine:ticker
+  constraints:
+    not_null: true
+- name: insider_name
+  dtype: VARCHAR
+  description: Reporting owner name
+  schema_org:
+    property_id: urn:alpha-engine:insider_name
+- name: is_director
+  dtype: BOOLEAN
+  description: Owner is a director
+  schema_org:
+    property_id: urn:alpha-engine:is_director
+- name: is_officer
+  dtype: BOOLEAN
+  description: Owner is an officer
+  schema_org:
+    property_id: urn:alpha-engine:is_officer
+- name: officer_title
+  dtype: VARCHAR
+  description: Officer title when officer
+  schema_org:
+    property_id: urn:alpha-engine:officer_title
+- name: security_title
+  dtype: VARCHAR
+  description: Security title
+  schema_org:
+    property_id: urn:alpha-engine:security_title
+- name: transaction_date
+  dtype: DATE
+  description: Transaction date
+  schema_org:
+    property_id: urn:alpha-engine:transaction_date
+- name: acquired_disposed
+  dtype: VARCHAR
+  description: A | D code
+  schema_org:
+    property_id: urn:alpha-engine:acquired_disposed
+- name: shares
+  dtype: DOUBLE
+  description: Shares transacted
+  schema_org:
+    property_id: urn:alpha-engine:shares
+- name: price
+  dtype: DOUBLE
+  description: Price per share
+  schema_org:
+    property_id: urn:alpha-engine:price
+- name: direct_or_indirect
+  dtype: VARCHAR
+  description: D | I ownership
+  schema_org:
+    property_id: urn:alpha-engine:direct_or_indirect
+- name: period_of_report
+  dtype: DATE
+  description: Period of report
+  schema_org:
+    property_id: urn:alpha-engine:period_of_report
+- name: accession
+  dtype: VARCHAR
+  description: Accession number
+  schema_org:
+    property_id: urn:alpha-engine:accession
+- name: filing_date
+  dtype: DATE
+  description: Filing date
+  schema_org:
+    property_id: urn:alpha-engine:filing_date

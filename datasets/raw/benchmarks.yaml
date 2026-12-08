@@ -1,0 +1,88 @@
+dataset: benchmarks
+layer: raw
+version: "1.0"
+description: >
+  Benchmark/instrument proxies via yfinance (^GSPC, ^VIX, ^IRX, ^TNX,
+  DX-Y.NYB, GC=F, CL=F, SPY, QQQ...). Same OHLCV schema as prices; tickers
+  kept VERBATIM (no dash normalization - these are not S&P500 members).
+  Index/futures rows are unadjusted where vendors do not adjust.
+refresh: on_ingest
+origin:
+  kind: file
+  location: benchmarks/*.parquet
+  format: parquet
+  view: benchmarks
+  union_by_name: true
+ingest:
+  tool: alpha_engine.factors_ingest.ingest_benchmarks
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Benchmark Instruments"
+  keywords: [finance, benchmarks, indices, volatility, commodities]
+  license: "https://finance.yahoo.com/terms"
+  spatial_coverage: global
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument symbol, VERBATIM (^GSPC, DX-Y.NYB, GC=F, ...)
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: source
+    dtype: VARCHAR
+    description: Download source (yahoo)
+    schema_org:
+      property_id: "urn:alpha-engine:source"
+  - name: date
+    dtype: DATE
+    description: Trading date (naive)
+    constraints: {not_null: true, unique_with: [ticker]}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: open
+    dtype: DOUBLE
+    description: Session open
+    schema_org:
+      property_id: "urn:alpha-engine:open"
+  - name: high
+    dtype: DOUBLE
+    description: Session high
+    schema_org:
+      property_id: "urn:alpha-engine:high"
+  - name: low
+    dtype: DOUBLE
+    description: Session low
+    schema_org:
+      property_id: "urn:alpha-engine:low"
+  - name: close
+    dtype: DOUBLE
+    description: Session close
+    constraints: {not_null: true}
+    tests: [not_null, not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:close"
+  - name: adj_close
+    dtype: DOUBLE
+    description: Adjusted close (equals close for indices/futures)
+    schema_org:
+      property_id: "urn:alpha-engine:adj_close"
+  - name: volume
+    dtype: DOUBLE
+    description: Session volume
+    schema_org:
+      property_id: "urn:alpha-engine:volume"
+  - name: dividends
+    dtype: DOUBLE
+    description: Dividend per share (0 for indices)
+    schema_org:
+      property_id: "urn:alpha-engine:dividend"
+  - name: splits
+    dtype: DOUBLE
+    description: Split ratio (0)
+    schema_org:
+      property_id: "urn:alpha-engine:split_ratio"

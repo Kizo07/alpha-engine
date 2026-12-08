@@ -1,0 +1,152 @@
+call: ext
+source: finra_si
+routes:
+- url: https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest
+  status: 200
+  method: POST
+  body_contains: '"AAPL"'
+  json:
+  - stockSplitFlag: null
+    previousShortPositionQuantity: 7000
+    averageDailyVolumeQuantity: 50007
+    issueName: Apple Inc. Common Stock
+    currentShortPositionQuantity: 8000
+    changePreviousNumber: 1000
+    accountingYearMonthNumber: 20260715
+    settlementDate: '2026-07-15'
+    marketClassCode: NNM
+    symbolCode: AAPL
+    daysToCoverQuantity: 2.2
+    issuerServicesGroupExchangeCode: R
+    revisionFlag: null
+    changePercent: 1.0
+  - stockSplitFlag: null
+    previousShortPositionQuantity: 8000
+    averageDailyVolumeQuantity: 50008
+    issueName: Apple Inc. Common Stock
+    currentShortPositionQuantity: 9000
+    changePreviousNumber: 1000
+    accountingYearMonthNumber: 20260815
+    settlementDate: '2026-08-15'
+    marketClassCode: NNM
+    symbolCode: AAPL
+    daysToCoverQuantity: 2.3
+    issuerServicesGroupExchangeCode: R
+    revisionFlag: null
+    changePercent: 1.0
+  - stockSplitFlag: null
+    previousShortPositionQuantity: 9000
+    averageDailyVolumeQuantity: 50009
+    issueName: Apple Inc. Common Stock
+    currentShortPositionQuantity: 10000
+    changePreviousNumber: 1000
+    accountingYearMonthNumber: 20260915
+    settlementDate: '2026-09-15'
+    marketClassCode: NNM
+    symbolCode: AAPL
+    daysToCoverQuantity: 2.4
+    issuerServicesGroupExchangeCode: R
+    revisionFlag: null
+    changePercent: 1.0
+  - stockSplitFlag: null
+    previousShortPositionQuantity: 10000
+    averageDailyVolumeQuantity: 50010
+    issueName: Apple Inc. Common Stock
+    currentShortPositionQuantity: 11000
+    changePreviousNumber: 1000
+    accountingYearMonthNumber: 20261015
+    settlementDate: '2026-10-15'
+    marketClassCode: NNM
+    symbolCode: AAPL
+    daysToCoverQuantity: 2.5
+    issuerServicesGroupExchangeCode: R
+    revisionFlag: null
+    changePercent: 1.0
+  - stockSplitFlag: null
+    previousShortPositionQuantity: 7000
+    averageDailyVolumeQuantity: 50007
+    issueName: Apple Inc. Common Stock
+    currentShortPositionQuantity: 8000
+    changePreviousNumber: 1000
+    accountingYearMonthNumber: 20260715
+    settlementDate: '2026-07-15'
+    marketClassCode: NNM
+    symbolCode: AAPL
+    daysToCoverQuantity: 2.2
+    issuerServicesGroupExchangeCode: R
+    revisionFlag: null
+    changePercent: 1.0
+- url: https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest
+  status: 400
+  method: POST
+  body_contains: '"MSFT"'
+  json:
+    statusCode: 400
+    statusDescription: Bad Request
+    message: Unable to parse request body.
+- url: https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest
+  status: 204
+  method: POST
+  body_contains: '"BRK.B"'
+  text: ''
+- url: https://api.finra.org/data/group/otcMarket/name/consolidatedShortInterest
+  status: 200
+  method: POST
+  body_contains: '"PG"'
+  json:
+  - stockSplitFlag: null
+    previousShortPositionQuantity: 8000
+    averageDailyVolumeQuantity: 50007
+    issueName: Procter & Gamble Company (The) Common Stock
+    currentShortPositionQuantity: 9000
+    changePreviousNumber: 1000
+    accountingYearMonthNumber: 20260715
+    settlementDate: '2026-07-15'
+    marketClassCode: NNM
+    symbolCode: PG
+    daysToCoverQuantity: 2.2
+    issuerServicesGroupExchangeCode: R
+    revisionFlag: null
+    changePercent: 1.0
+  - stockSplitFlag: null
+    previousShortPositionQuantity: 9000
+    averageDailyVolumeQuantity: 50008
+    issueName: Procter & Gamble Company (The) Common Stock
+    currentShortPositionQuantity: 10000
+    changePreviousNumber: 1000
+    accountingYearMonthNumber: 20260815
+    settlementDate: '2026-08-15'
+    marketClassCode: NNM
+    symbolCode: PG
+    daysToCoverQuantity: 2.3
+    issuerServicesGroupExchangeCode: R
+    revisionFlag: null
+    changePercent: 1.0
+  - stockSplitFlag: null
+    previousShortPositionQuantity: 10000
+    averageDailyVolumeQuantity: 50009
+    issueName: Procter & Gamble Company (The) Common Stock
+    currentShortPositionQuantity: 11000
+    changePreviousNumber: 1000
+    accountingYearMonthNumber: 20260915
+    settlementDate: '2026-09-15'
+    marketClassCode: NNM
+    symbolCode: PG
+    daysToCoverQuantity: 2.4
+    issuerServicesGroupExchangeCode: R
+    revisionFlag: null
+    changePercent: 1.0
+  - stockSplitFlag: null
+    previousShortPositionQuantity: 11000
+    averageDailyVolumeQuantity: 50010
+    issueName: Procter & Gamble Company (The) Common Stock
+    currentShortPositionQuantity: 12000
+    changePreviousNumber: 1000
+    accountingYearMonthNumber: 20261015
+    settlementDate: '2026-10-15'
+    marketClassCode: NNM
+    symbolCode: PG
+    daysToCoverQuantity: 2.5
+    issuerServicesGroupExchangeCode: R
+    revisionFlag: null
+    changePercent: 1.0

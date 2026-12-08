@@ -1,0 +1,57 @@
+dataset: factors_daily
+layer: mart
+version: "1.1"
+description: >
+  Unified long-format factor returns (DECIMAL): ff_* (daily, French),
+  thematic_* (daily, ETF-basket/single-ETF excess), aqr_* / jkp_*
+  (monthly, month-end dates) + gq_* q-factors (daily+monthly).
+  frequency distinguishes daily vs monthly rows; join monthly rows to
+  daily data via month periods (date_trunc('month')) or asof - never
+  naive day equality. JKP licensed CC BY-NC 4.0 (research only).
+origin:
+  kind: dbt
+  model: marts.factors_daily
+  depends_on: [stg_ff_factors, stg_aqr_factors, stg_jkp_factors,
+                stg_globalq_factors, stg_thematic]
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Unified Factor Returns"
+  keywords: [finance, factor-models, fama-french, thematic-factors]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: date
+    dtype: DATE
+    description: Factor return date (daily sources) or month-end (monthly sources)
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: factor_id
+    dtype: VARCHAR
+    description: ff_mkt_rf, ff_smb, ..., thematic_ai_theme, ..., aqr_qmj_us, jkp_<name>, gq_<name>
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:factor_id"
+  - name: ret
+    dtype: DOUBLE
+    description: Factor return, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:return"
+  - name: frequency
+    dtype: VARCHAR
+    description: daily or monthly
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:frequency"
+  - name: source
+    dtype: VARCHAR
+    description: french, thematic, aqr, jkp, or globalq
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:source"

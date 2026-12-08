@@ -1,0 +1,18 @@
+id: thirteenf
+group: ext
+order: 4
+description: Latest 13F-HR holdings of configured institutions
+kind: python
+builder: alpha_engine.extdata.sources_edgar:build_thirteenf
+cadence: weekly
+ua: sec
+headers: {Accept-Encoding: gzip}
+timeout_s: [10, 30]
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true}
+rate_limit: {min_interval_s: {cfg: ext_data.thirteenf.rate_limit_sleep, default: 0.15}}
+budget_s: 3300
+outputs:
+  - dataset: thirteenf_holdings
+    empty_columns: [institution_cik, institution_name, period_of_report, cusip, name_of_issuer, shares, value_usd]
+settings:
+  institution_ciks: {cfg: ext_data.thirteenf.institution_ciks}

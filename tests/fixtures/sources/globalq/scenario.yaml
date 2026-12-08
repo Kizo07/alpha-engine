@@ -1,0 +1,9 @@
+call: ext
+source: globalq
+routes:
+- url: https://global-q.org/uploads/1/2/2/6/122679606/q5_factors_daily_2025.csv
+  status: 200
+  file: daily_2025.csv
+- url: https://global-q.org/uploads/1/2/2/6/122679606/q5_factors_monthly_2025.csv
+  status: 200
+  file: monthly_2025.csv

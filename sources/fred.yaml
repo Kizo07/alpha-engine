@@ -1,0 +1,22 @@
+id: fred
+group: factors
+order: 3
+description: FRED series (credit/term spreads, sentiment), best-effort per series
+kind: http
+cadence: daily
+ua: curl                   # fred.stlouisfed.org tarpits unknown bot UAs
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true}
+timeout_s: [5, 20]
+outputs:
+  - dataset: fred_series
+    empty_columns: [series, date, value]
+pipeline:
+  items:
+    - {cfg: factors.fred_series, default: [], as: series}
+  url: "https://fred.stlouisfed.org/graph/fredgraph.csv?id={series}"
+  parse: alpha_engine.factors_ingest:parse_fred_csv
+  parse_args: {series_id: "{series}"}
+  if_empty: empty
+  post:
+    - sort_values: [series, date]
+    - reset_index: true

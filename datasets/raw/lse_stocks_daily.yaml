@@ -1,0 +1,73 @@
+dataset: lse_stocks_daily
+layer: raw
+version: "1.0"
+description: >
+  London Strategic Edge daily 1d OHLCV candles per universe ticker
+  (incremental with 7-day overlap; split-adjusted vendor side).
+  Complements (never replaces) the yfinance/Stooq `prices` pipeline.
+refresh: on_ingest
+origin:
+  kind: file
+  location: lse/stocks_daily.parquet
+  format: parquet
+  view: lse_stocks_daily
+  union_by_name: true
+  freshness:
+    loaded_at_field: date
+    warn_after: [4, day]
+ingest:
+  tool: alpha_engine.extdata.sources_lse.fetch_lse_stocks_daily
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - LSE Daily Stock Candles"
+  keywords: [finance, equities, ohlcv, daily, lse]
+  license: "https://londonstrategicedge.com"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: https://www.londonstrategicedge.com/data/
+columns:
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: date
+    dtype: DATE
+    description: Trading date (naive)
+    constraints: {not_null: true, unique_with: [ticker]}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: open
+    dtype: DOUBLE
+    description: Session open price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:open"
+  - name: high
+    dtype: DOUBLE
+    description: Session high price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:high"
+  - name: low
+    dtype: DOUBLE
+    description: Session low price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:low"
+  - name: close
+    dtype: DOUBLE
+    description: Session close price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:close"
+  - name: volume
+    dtype: DOUBLE
+    description: Session share volume
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:volume"

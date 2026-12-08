@@ -1,0 +1,37 @@
+dataset: stg_aqr_factors
+layer: staging
+version: "1.0"
+description: >
+  Typed AQR monthly factor returns (decimals), deduplicated on
+  (factor_id, date). Month-end dates.
+origin:
+  kind: dbt
+  model: staging.stg_aqr_factors
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging AQR Factors"
+  keywords: [finance, aqr, staging]
+  license: "https://www.aqr.com/Terms-of-Use"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: aqr_factors_monthly
+columns:
+  - name: factor_id
+    dtype: VARCHAR
+    description: aqr_qmj_us | aqr_bab_us | aqr_hml_devil_us (aqr_ prefix applied in staging)
+    constraints: {not_null: true, unique_with: [date]}
+    schema_org:
+      property_id: "urn:alpha-engine:factor_id"
+  - name: date
+    dtype: DATE
+    description: Month-end date
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: ret
+    dtype: DOUBLE
+    description: Monthly factor return, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:factor_return"

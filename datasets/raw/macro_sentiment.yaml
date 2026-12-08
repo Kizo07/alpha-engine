@@ -1,0 +1,45 @@
+dataset: macro_sentiment
+layer: raw
+version: '1.0'
+description: 'Free macro-sentiment indices: EPU monthly US (policyuncertainty.com), Geopolitical Risk
+  GPR (matteoiacoviello.com), Shiller CAPE + S&P500 level (Yale ie_data.xls). Long format.'
+refresh: on_ingest
+origin:
+  kind: file
+  location: ext/macro_sentiment.parquet
+  format: parquet
+  view: macro_sentiment
+ingest:
+  tool: alpha_engine.extdata.sources_factors.fetch_macro_sentiment
+  cadence: monthly
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Macro Sentiment
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "free for research; cite Baker-Bloom-Davis (EPU), Iacoviello (GPR), Shiller (Yale)"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: series
+  dtype: VARCHAR
+  description: epu_us_monthly | gpr_monthly | shiller_cape | shiller_sp500_level
+  schema_org:
+    property_id: urn:alpha-engine:series
+  constraints:
+    not_null: true
+- name: date
+  dtype: DATE
+  description: date
+  schema_org:
+    property_id: urn:alpha-engine:date
+  constraints:
+    not_null: true
+- name: value
+  dtype: DOUBLE
+  description: Level/index value (units vary by series)
+  schema_org:
+    property_id: urn:alpha-engine:value

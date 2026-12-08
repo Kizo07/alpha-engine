@@ -1,0 +1,19 @@
+id: cboe
+group: ext
+order: 8
+description: CBOE vol complex daily closes (VIX, VIX3M, VVIX, SKEW, OVX)
+kind: http
+cadence: weekly
+retry: {max_attempts: 4, backoff_cap_s: 4, alternate_stack: true}
+timeout_s: [5, 20]
+budget_s: 3300
+outputs:
+  - dataset: cboe_vol_indices
+    empty_columns: [series, date, value]
+pipeline:
+  items:
+    - {cfg: ext_data.cboe_vol.indices, default: [VIX, VIX3M, VVIX, SKEW, OVX], as: series}
+  url: "https://cdn.cboe.com/api/global/us_indices/daily_prices/{series}_History.csv"
+  parse: alpha_engine.extdata.core:parse_cboe_history_csv
+  parse_args: {series: "{series}"}
+  combine: concat_ignore_index

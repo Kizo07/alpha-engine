@@ -1,0 +1,80 @@
+dataset: stg_benchmarks
+layer: staging
+version: "1.0"
+description: >
+  Cleaned benchmark OHLCV. Tickers kept VERBATIM (no dash normalization:
+  DX-Y.NYB must not become DX-Y-NYB). Indices/futures adj_close = close.
+origin:
+  kind: dbt
+  model: staging.stg_benchmarks
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging Benchmarks"
+  keywords: [finance, benchmarks, staging]
+  license: "https://finance.yahoo.com/terms"
+  spatial_coverage: global
+  creator: alpha-engine
+  is_based_on: benchmarks
+columns:
+  - name: date
+    dtype: DATE
+    description: Trading date
+    constraints: {not_null: true, unique_with: [ticker]}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument symbol, VERBATIM (^GSPC, GC=F, ...)
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: source
+    dtype: VARCHAR
+    description: Download source (yahoo)
+    schema_org:
+      property_id: "urn:alpha-engine:source"
+  - name: open
+    dtype: DOUBLE
+    description: Session open
+    schema_org:
+      property_id: "urn:alpha-engine:open"
+  - name: high
+    dtype: DOUBLE
+    description: Session high
+    schema_org:
+      property_id: "urn:alpha-engine:high"
+  - name: low
+    dtype: DOUBLE
+    description: Session low
+    schema_org:
+      property_id: "urn:alpha-engine:low"
+  - name: close
+    dtype: DOUBLE
+    description: Session close (futures can legitimately be negative, e.g. CL=F 2020-04-20)
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:close"
+  - name: adj_close
+    dtype: DOUBLE
+    description: Adjusted close (equals close for indices/futures)
+    schema_org:
+      property_id: "urn:alpha-engine:adj_close"
+  - name: volume
+    dtype: DOUBLE
+    description: Session volume
+    schema_org:
+      property_id: "urn:alpha-engine:volume"
+  - name: dividends
+    dtype: DOUBLE
+    description: Dividend per share
+    schema_org:
+      property_id: "urn:alpha-engine:dividend"
+  - name: splits
+    dtype: DOUBLE
+    description: Split ratio
+    schema_org:
+      property_id: "urn:alpha-engine:split_ratio"

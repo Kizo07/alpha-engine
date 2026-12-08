@@ -1,0 +1,740 @@
+# Intended-diff register (golden parity).
+#
+# Every behaviour change a later phase makes on purpose is listed here BEFORE
+# it lands. The parity test treats a mismatch under an entry as:
+#   approved: true,  no `expected`  -> allowed ("intended", non-failing)
+#   approved: true,  with `expected` -> actual must equal `expected` instead
+#                                       of the corpus value (with tolerances)
+#   approved: false                  -> fails as "pending-approval"
+# `case` / `field` are fnmatch globs (lists allowed) over case ids and dotted
+# field paths (see harness.py). Workflow for the phase that makes the change:
+#   1. land the change; run `pytest -m golden` -- diffs show as intended;
+#   2. fill `expected` (or re-record the affected cases with
+#      `tests/golden/record.py --only <glob>` after owner sign-off);
+#   3. mark the entry `status: landed` with the commit, keep it for history.
+#
+# Owner approval: the plan's recommendations for F5 and F17 were approved
+# (ARCHITECTURE_V2_PLAN.md, 2026-11-17); P0 extended F5 to every entry point
+# (incl. CLI factor-report) and fixed the recorded bugs.
+#
+# ORDER MATTERS: the first entry whose case/field globs match a path wins, so
+# value pins (`expected`) come first and broad "intended" entries after them.
+# `expected` applies to the path where the entry first matches (a whole
+# subtree when that path is e.g. `result`); keys that exist only in the new
+# output ("extra") cannot be pinned, so error->result changes (F5) are
+# approved without `expected`.
+
+diffs:
+  # ------------------------------------------------ pinned P0 values
+  - id: F17-reference-cagr
+    case: mcp.run_momentum_backtest.snapshot_2015_lb126_top20
+    field: result.content.0.metrics.cagr
+    reason: 'F17 reference case (126/20, snapshot, 2015-01-01, 5 bps): pinned new
+      value of the equal-weight/drift/fee-on-turnover engine; matches the independent
+      Hand B reference in F17_BACKTEST_DIVERGENCE.md (CAGR 37.49 %, Sharpe 1.20, MDD
+      -36.9 %, 44.2x).'
+    phase: P0
+    approved: true
+    status: landed
+    expected: 0.3749345175532919
+  - id: F17-reference-sharpe
+    case: mcp.run_momentum_backtest.snapshot_2015_lb126_top20
+    field: result.content.0.metrics.sharpe
+    reason: 'F17 reference case (126/20, snapshot, 2015-01-01, 5 bps): pinned new
+      value of the equal-weight/drift/fee-on-turnover engine; matches the independent
+      Hand B reference in F17_BACKTEST_DIVERGENCE.md (CAGR 37.49 %, Sharpe 1.20, MDD
+      -36.9 %, 44.2x).'
+    phase: P0
+    approved: true
+    status: landed
+    expected: 1.2016275276015758
+  - id: F17-reference-max_drawdown
+    case: mcp.run_momentum_backtest.snapshot_2015_lb126_top20
+    field: result.content.0.metrics.max_drawdown
+    reason: 'F17 reference case (126/20, snapshot, 2015-01-01, 5 bps): pinned new
+      value of the equal-weight/drift/fee-on-turnover engine; matches the independent
+      Hand B reference in F17_BACKTEST_DIVERGENCE.md (CAGR 37.49 %, Sharpe 1.20, MDD
+      -36.9 %, 44.2x).'
+    phase: P0
+    approved: true
+    status: landed
+    expected: -0.36883348416952666
+  - id: F17-reference-total_return
+    case: mcp.run_momentum_backtest.snapshot_2015_lb126_top20
+    field: result.content.0.metrics.total_return
+    reason: 'F17 reference case (126/20, snapshot, 2015-01-01, 5 bps): pinned new
+      value of the equal-weight/drift/fee-on-turnover engine; matches the independent
+      Hand B reference in F17_BACKTEST_DIVERGENCE.md (CAGR 37.49 %, Sharpe 1.20, MDD
+      -36.9 %, 44.2x).'
+    phase: P0
+    approved: true
+    status: landed
+    expected: 44.18499877671834
+  - id: F17-reference-final_value
+    case: mcp.run_momentum_backtest.snapshot_2015_lb126_top20
+    field: result.content.0.metrics.final_value
+    reason: 'F17 reference case (126/20, snapshot, 2015-01-01, 5 bps): pinned new
+      value of the equal-weight/drift/fee-on-turnover engine; matches the independent
+      Hand B reference in F17_BACKTEST_DIVERGENCE.md (CAGR 37.49 %, Sharpe 1.20, MDD
+      -36.9 %, 44.2x).'
+    phase: P0
+    approved: true
+    status: landed
+    expected: 45184998.77671834
+  - id: F17-sweep-cpu-small-table
+    case: mcp.run_param_sweep.snapshot_cpu_small
+    field: result.content.0.results
+    reason: Sweep kernel now runs the same strategy as the momentum runner (drift,
+      5 bps fee on traded notional by default, full-window CAGR); pinned 2x2 grid.
+    phase: P0
+    approved: true
+    status: landed
+    expected:
+    - lookback: 126
+      top_n: 10
+      cagr: 0.4379
+      vol: 0.3293
+      sharpe: 1.2686
+      max_drawdown: -0.5998
+    - lookback: 126
+      top_n: 20
+      cagr: 0.3199
+      vol: 0.2791
+      sharpe: 1.135
+      max_drawdown: -0.516
+    - lookback: 63
+      top_n: 10
+      cagr: 0.3581
+      vol: 0.3155
+      sharpe: 1.1289
+      max_drawdown: -0.6307
+    - lookback: 63
+      top_n: 20
+      cagr: 0.2866
+      vol: 0.2668
+      sharpe: 1.079
+      max_drawdown: -0.5698
+  - id: P0-bug-filtered_dated
+    case: mcp.cross_section_returns.filtered_dated
+    field: result.content.0
+    reason: Dated + filtered path no longer fails with a DuckDB parameter-count error
+      (ticker filter is one bound list).
+    phase: P0
+    approved: true
+    status: landed
+    expected:
+      as_of: '2025-03-14'
+      universe_basis: prices-availability
+      pit_covered: false
+      days: 1
+      n_stocks: 5
+      gini: 0.4415145398709293
+      ret_mean: 0.026315815057931635
+      ret_median: 0.026746323529411642
+      ret_p10: 0.016504931457130834
+      ret_p90: 0.03702864594874851
+      returns:
+      - ticker: AAPL
+        close: 211.9168980359267
+        prev_close: 208.91535487830313
+        ret_1d: 0.014367269267364424
+      - ticker: JPM
+        close: 224.58482531456025
+        prev_close: 218.6551292172418
+        ret_1d: 0.027118943509562454
+      - ticker: MSFT
+        close: 383.4922904021155
+        prev_close: 376.07923290574735
+        ret_1d: 0.019711424741780448
+      - ticker: NVDA
+        close: 121.19401065044939
+        prev_close: 116.12680427922072
+        ret_1d: 0.04363511424153921
+      - ticker: XOM
+        close: 106.580147269803
+        prev_close: 103.80377784401189
+        ret_1d: 0.026746323529411642
+  - id: P0-bug-filtered_latest
+    case: mcp.cross_section_returns.filtered_latest
+    field: result.content.0
+    reason: '`days` is honoured: days=3 compares the latest session with the session
+      3 sessions earlier (was: last two dates).'
+    phase: P0
+    approved: true
+    status: landed
+    expected:
+      as_of: '2026-11-13'
+      universe_basis: prices-availability
+      pit_covered: false
+      days: 3
+      n_stocks: 5
+      gini: 0.36743032207297616
+      ret_mean: -0.010416274363150468
+      ret_median: 0.007184789275387793
+      ret_p10: -0.0580670486748454
+      ret_p90: 0.028148079769782668
+      returns:
+      - ticker: AAPL
+        close: 355.37
+        prev_close: 350.64
+        ret_3d: 0.013489618982432283
+      - ticker: JPM
+        close: 344.85
+        prev_close: 342.39
+        ret_3d: 0.007184789275387793
+      - ticker: MSFT
+        close: 521.81
+        prev_close: 544.5125
+        ret_3d: -0.041693257730539
+      - ticker: NVDA
+        close: 168.9
+        prev_close: 181.4145
+        ret_3d: -0.068982909304383
+      - ticker: XOM
+        close: 170.59
+        prev_close: 164.3575
+        ret_3d: 0.037920386961349584
+  - id: P0-bug-dated_5d-n_stocks
+    case: mcp.cross_section_returns.dated_5d
+    field: result.content.0.n_stocks
+    reason: days=5 is honoured (5-session return; was 1-session).
+    phase: P0
+    approved: true
+    status: landed
+    expected: 507
+  - id: P0-bug-dated_5d-gini
+    case: mcp.cross_section_returns.dated_5d
+    field: result.content.0.gini
+    reason: days=5 is honoured (5-session return; was 1-session).
+    phase: P0
+    approved: true
+    status: landed
+    expected: 0.07690305454148778
+  - id: P0-bug-dated_5d-ret_mean
+    case: mcp.cross_section_returns.dated_5d
+    field: result.content.0.ret_mean
+    reason: days=5 is honoured (5-session return; was 1-session).
+    phase: P0
+    approved: true
+    status: landed
+    expected: -0.0025774727481426354
+  - id: P0-bug-dated_5d-ret_median
+    case: mcp.cross_section_returns.dated_5d
+    field: result.content.0.ret_median
+    reason: days=5 is honoured (5-session return; was 1-session).
+    phase: P0
+    approved: true
+    status: landed
+    expected: -0.002790584809512331
+  - id: P0-bug-optimize_skfolio
+    case: lib.optimize_skfolio.store_10
+    field: result
+    reason: optimize_skfolio passed the string 'max_sharpe_ratio' where skfolio requires
+      ObjectiveFunction.MAXIMIZE_RATIO (TypeError in every env); now returns weights.
+    phase: P0
+    approved: true
+    status: landed
+    expected:
+      value:
+        weights:
+          AAPL: 0.3
+          MSFT: 0.0376
+          NVDA: 0.3
+          PG: 0.2211
+          XOM: 0.1414
+        metrics:
+          start: '2019-01-03'
+          end: '2023-12-29'
+          total_return: 5.523951406155177
+          cagr: 0.4529754003241191
+          sharpe: 1.4814741502915894
+          sortino: 2.00337441731439
+          calmar: 1.4737605264456843
+          max_drawdown: -0.30736024760859515
+          volatility: 0.2788491719142107
+          win_rate: 0.5569620253164557
+          best_day: 0.12638639344567548
+          worst_day: -0.13404930348049748
+          n_days: 1265
+        objective: skfolio_max_sharpe
+  - id: P0-bug-risk_decompose-exclusive
+    case: mcp.risk_decompose.two_sources_holdings_wins
+    field: result
+    reason: Both holdings_uri and returns_uri given is now a contract error (ValueError,
+      spark contract raises) instead of silently using the holdings.
+    phase: P0
+    approved: true
+    status: landed
+    expected:
+      is_error: true
+      content:
+      - 'Error calling tool ''risk_decompose'': exactly one of book_id/holdings_uri/returns_uri
+        must be non-null; got 2: holdings_uri, returns_uri.'
+      structured: null
+  # ---------------------------------------------------------------- F5
+  - id: F5-run_factor_analysis-default-start
+    case: ["mcp.run_factor_analysis.default", "mcp.run_factor_analysis.pit_mom_63d"]
+    field: "result"
+    reason: >-
+      PIT default start predates the 1996 interval coverage, so the tool
+      returns a "PIT unavailable" error on defaults (retry only clips `end`).
+      Fix clips the default start to PIT coverage: the error becomes a
+      stamped analysis result.
+    phase: P0
+    approved: true
+    status: landed
+  - id: F5-run_momentum_backtest-default-start
+    case: "mcp.run_momentum_backtest.default"
+    field: "result"
+    reason: >-
+      Default start (None) predates PIT coverage -> error. Fix clips the
+      default start to PIT coverage; error becomes a result. Numbers also
+      fall under F17 (equal-weight top-N engine).
+    phase: P0
+    approved: true
+    status: landed
+  - id: F5-run_param_sweep-default-start
+    case: "mcp.run_param_sweep.default"
+    field: "result"
+    reason: >-
+      No `start` param and default history predates PIT coverage -> error.
+      Fix adds `start` and clips the default to PIT coverage; error becomes
+      a sweep table. (Adding the `start` param also changes tools/list.)
+    phase: P0
+    approved: true
+    status: landed
+  - id: F5-tools_list-sweep-start-param
+    case: "mcp_meta.tools_list.all"
+    field: ["result.tools.*.input_schema.properties.start*",
+            "result.tools.*.input_schema.properties"]
+    reason: >-
+      run_param_sweep gains a `start` parameter (F5), a `fees` parameter
+      (F17: same fee-on-turnover semantics as the runner) and `use_gpu`
+      now defaults to false (F14/F17: CUDA only on explicit request).
+      Scoped to schema properties only.
+    phase: P0
+    approved: true
+    status: landed
+  - id: F5-cli-factor-report-default-start
+    case: "cli.factor_report_pit_default"
+    field: "result"
+    reason: >-
+      Same default-start PIT failure on the CLI path (load_price_panels with
+      start=None under PIT). Will change if the F5 fix is made in the shared
+      loader rather than per MCP tool. Owner approved F5 everywhere
+      (load_price_panels clips the default start to PIT coverage and the
+      CLI stamps pit_window_start_clipped_to).
+    phase: P0
+    approved: true
+    status: landed
+
+  # --------------------------------------------------------------- F17
+  - id: F17-momentum-runner-equal-weight
+    case: ["mcp.run_momentum_backtest.snapshot_*",
+           "mcp.run_momentum_backtest.pit_2010",
+           "mcp.run_momentum_backtest.pit_weekly_window",
+           "mcp.run_momentum_backtest.default"]
+    field: ["result.content.0.metrics.total_return",
+            "result.content.0.metrics.cagr",
+            "result.content.0.metrics.sharpe",
+            "result.content.0.metrics.sortino",
+            "result.content.0.metrics.calmar",
+            "result.content.0.metrics.max_drawdown",
+            "result.content.0.metrics.volatility",
+            "result.content.0.metrics.win_rate",
+            "result.content.0.metrics.best_day",
+            "result.content.0.metrics.worst_day",
+            "result.content.0.metrics.final_value",
+            "result.content.0.equity_head*",
+            "result.content.0.equity_tail*"]
+    reason: >-
+      vectorbt_runner.run_cross_sectional_momentum uses
+      from_signals(size=np.inf, cash_sharing=True): each entry spends all
+      available cash, so the book is a few names, not equal-weight top-N
+      (see tests/golden/F17_BACKTEST_DIVERGENCE.md). Owner-approved
+      semantics: equal-weight top-N at each rebalance. Equity, CAGR, Sharpe,
+      drawdown, final_value and related metrics change; selection,
+      member_counts, n_tickers and turnover of the exported weights should
+      not.
+    phase: P0
+    approved: true
+    status: landed
+  - id: F17-cli-demo
+    case: ["cli.demo_default", "cli.demo_rf"]
+    field: ["result.stdout"]
+    reason: >-
+      CLI `demo` prints the same vectorbt runner metrics and equity tail
+      (F17). Whole stdout block allowed to change; the stamps inside it
+      should not.
+    phase: P0
+    approved: true
+    status: landed
+  - id: F17-backtest-reports
+    case: ["mcp.render_report.backtest_*", "cli.report_backtest"]
+    field: ["result.content.0.meta.*", "result.reports.*.figures.*",
+            "result.reports.*.meta.*", "result.content.0.size_kb",
+            "result.stdout.*.json.meta.*", "result.stdout.*.json.size_kb"]
+    reason: >-
+      Backtest tearsheets render the vectorbt runner equity curve and
+      metrics (F17).
+    phase: P0
+    approved: true
+    status: landed
+
+  # ------------------------------------------------- P0 (other landed diffs)
+  - id: P0-tools_list-descriptions
+    case: "mcp_meta.tools_list.all"
+    field: "result.tools.*.description"
+    reason: >-
+      Docstrings document the P0 behaviour: default PIT start clip (F5),
+      engine semantics (F17), CPU-default sweep with start/fees, sector
+      exclusion stamp, DSL-aware feature splitting, enforced
+      risk_decompose source exclusivity.
+    phase: P0
+    approved: true
+    status: landed
+  - id: F17-sweep-results
+    case: ["mcp.run_param_sweep.snapshot_*", "cli.sweep_pit_2010"]
+    field: ["result.content.0.results*", "result.content.0.device",
+            "result.content.0.fees", "result.stdout.*"]
+    reason: >-
+      Sweep kernel implements the approved strategy (equal weight at
+      rebalance, drift, fee on traded notional -- default 5 bps --, CAGR
+      over the full window instead of invested days only); CPU is the
+      default device (was CUDA when present); output gains `fees`.
+    phase: P0
+    approved: true
+    status: landed
+  - id: F17-run_weighted-drift
+    case: "lib.run_weighted.store_monthly"
+    field: ["result.value.metrics.*", "result.value.equity.*"]
+    reason: >-
+      run_weighted trades the target rows at each change, lets positions
+      drift in between and charges fees on traded notional (was constant
+      weights with mean-turnover drag); equity is no longer rounded to 2
+      decimals on a 1.0 base.
+    phase: P0
+    approved: true
+    status: landed
+  - id: F18-collision-free-artifact-names
+    case: ["mcp.chart_*", "mcp.render_report.*", "cli.report_*"]
+    field: ["result.content.0.path", "result.content.0.pngs.*",
+            "result.pngs.*.path", "result.reports.*.path",
+            "result.stdout.*.json.path", "result.stdout.*.json.pngs.*"]
+    reason: >-
+      PNG exports are named <stem>-<content hash>.png and default HTML
+      reports <stem>_<timestamp>_<content hash>.html, so concurrent calls
+      never overwrite each other's files (written via temp + rename).
+      The returned path is still the absolute path of the written file;
+      an explicit caller --out path is kept verbatim.
+    phase: P0
+    approved: true
+    status: landed
+  - id: P0-bug-sector-neutral-snapshot
+    case: "mcp.run_factor_analysis.snapshot_sector_neutral"
+    field: "result.content.0"
+    reason: >-
+      Names without a snapshot sector are excluded from the neutralized
+      panel (CLI convention, shared factor_lab.sector_neutralize) and
+      counted in `sector_excluded_no_sector`, instead of failing with
+      "groups missing tickers".
+    phase: P0
+    approved: true
+    status: landed
+  - id: P0-bug-ml-feature-split
+    case: "mcp.ml_signal_scores.expr_comma_split"
+    field: "result.content.0"
+    reason: >-
+      Features are split on top-level commas only, so
+      '@mavg(CLOSE, 1y)' stays one DSL feature; expression features are
+      aligned to the price calendar (warm-up rows read as missing).
+    phase: P0
+    approved: true
+    status: landed
+  - id: P0-bug-dated_5d-returns
+    case: "mcp.cross_section_returns.dated_5d"
+    field: "result.content.0.*"
+    reason: >-
+      days=5 is honoured: per-name prev_close / ret_5d and the
+      percentiles now describe the 5-session return (scalars pinned
+      above).
+    phase: P0
+    approved: true
+    status: landed
+  # ------------------------------------------------ P3a (library diet)
+  # plotly 5.24 / kaleido 0.2.1 -> plotly 6.9 / kaleido 1.5 (the plotly<6
+  # pin existed only for vectorbt, which P3a removes). Same three diff
+  # classes as tests/golden/ENV_DIFF.md (conda env, plotly 6.9) -- figure
+  # serialisation only, no numbers: every array's n / n_null / min / max /
+  # sum still compares exactly. Optimizers (cvxpy re-implementation of
+  # the PyPortfolioOpt formulas) and run_sma_cross (numba engine) are
+  # bit-identical, so they need no entry.
+  - id: P3a-plotly6-template-entries
+    case: ["mcp.chart_*", "mcp.render_report.*", "cli.report_*", "lib.viz.*"]
+    field: ["result.*figure*.layout.template.data.heatmapgl",
+            "result.*figure*.layout.template.data.scattermap"]
+    reason: >-
+      plotly 6 dropped the `heatmapgl` trace and added `scattermap` in the
+      built-in base template that the themed templates extend (template
+      `data` only; theme colours, fonts and layout are identical).
+    phase: P3a
+    approved: true
+    status: landed
+  - id: P3a-plotly6-nan-encoding
+    case: ["mcp.chart_*", "mcp.render_report.*", "cli.report_*", "lib.viz.*"]
+    field: ["result.*figure*.data.*.y.head.*",
+            "result.*figure*.data.*.y.sample.*",
+            "result.*figure*.data.*.y.tail.*"]
+    reason: >-
+      Rolling-indicator warm-up values: plotly 5 serialised numpy NaN as
+      JSON null, plotly 6 keeps NaN (typed arrays). Same values; the array
+      digests' n, n_null, min, max and sum are unchanged.
+    phase: P3a
+    approved: true
+    status: landed
+  - id: P3a-plotly6-html-size
+    case: ["mcp.render_report.*", "cli.report_*"]
+    field: ["result.content.0.size_kb", "result.stdout.*.json.size_kb"]
+    reason: >-
+      Self-contained HTML reports change size with plotly 6 (typed-array
+      encoding of figure data, newer plotly.js CDN tag): +2-3 % on the
+      corpus reports in this env.
+    phase: P3a
+    approved: true
+    status: landed
+  - id: P3a-optimize_portfolio-description
+    case: "mcp_meta.tools_list.all"
+    field: "result.tools.*.description"
+    reason: >-
+      optimize_portfolio's docstring names the new implementation (cvxpy
+      mean-variance / Black-Litterman, skfolio HRP) instead of
+      PyPortfolioOpt; behaviour unchanged.
+    phase: P3a
+    approved: true
+    status: landed
+  # ------------------------------------------------ P2 (registry, describe)
+  # Listed before the P1 tools/list entries: the first matching entry wins.
+  - id: P2-describe-tool-count
+    case: "mcp_meta.tools_list.all"
+    field: "result.n_tools"
+    reason: >-
+      v2 P2 generates every MCP tool from the `@op` registry and adds one
+      new op, `describe` (ontology + registry introspection: ops, datasets,
+      error kinds, stamp vocabulary; research|spark|admin profiles):
+      28 -> 29 tools.
+    phase: P2
+    approved: true
+    status: landed
+    expected: 29
+  - id: P2-describe-tool-list
+    case: "mcp_meta.tools_list.all"
+    field: ["result.tools", "result.tools.*"]
+    reason: >-
+      `tools/list` gains the `describe` entry (sorted by name it lands
+      between cross_section_returns and engine_status, so later indices
+      shift). The 28 pre-existing tools are byte-identical (name,
+      description, input/output schema, annotations), verified against the
+      pre-P2 hand-written server: the generated tool signature mirrors each
+      request model exactly.
+    phase: P2
+    approved: true
+    status: landed
+  # ------------------------------------------------ P1 (snapshot store)
+  - id: P1-storage-used-gb-snapshots
+    case: ["mcp.engine_status.default", "cli.status"]
+    field: ["result.content.0.storage.used_gb", "result.stdout.*.json.storage.used_gb"]
+    reason: >-
+      `check_storage_budget` now counts the snapshot store: each snapshot's
+      derived files (catalog.duckdb + mmapped panels) are real disk, while
+      its reflinked parquet/ tree and the `current` / `catalog.db` symlinks
+      are skipped. The frozen golden store gained one snapshot (and keeps
+      the pre-snapshot catalog as catalog.db.pre-snapshot), so the total
+      moves; the schema and every other storage key are unchanged.
+    phase: P1
+    approved: true
+    status: landed
+  # ------------------------------------------------ P1b (daemon, sql tool)
+  - id: P1-sql-tool-count
+    case: "mcp_meta.tools_list.all"
+    field: "result.n_tools"
+    reason: >-
+      v2 P1b adds the read-only `sql` tool (DuckDB over the pinned
+      snapshot's catalog, sandboxed: no external access, locked config,
+      SELECT-family allowlist, row cap, timeout): 27 -> 28 tools.
+    phase: P1
+    approved: true
+    status: landed
+    expected: 28
+  - id: P1-sql-tool-list
+    case: "mcp_meta.tools_list.all"
+    field: ["result.tools", "result.tools.*"]
+    reason: >-
+      `tools/list` gains the `sql` entry (sorted by name it lands between
+      run_param_sweep and universe_members_as_of, so later indices shift).
+      Every pre-existing tool's name, description and schemas are unchanged
+      (they still compare equal at their new index).
+    phase: P1
+    approved: true
+    status: landed
+  # ------------------------------------------------ P3 (functional core)
+  - id: P3-F18-asof-today
+    case:
+      - "mcp.universe_members_as_of.default_today"
+      - "mcp.ml_signal_scores.*"
+      - "mcp.causal_test.*"
+      - "mcp.risk_decompose.*"
+    field: ["result", "result.*"]
+    reason: >-
+      F18 (no wall clock in results): every "today"-relative default
+      window now resolves "today" from the pinned snapshot's data end
+      (manifest panels.last_date via store.AsOf), never date.today().
+      Under the frozen golden clock (2026-11-17) the golden snapshot's
+      data end is 2026-11-13, so: universe_members_as_of with no as_of
+      looks up 2026-11-13 -- inside the provisional PIT tail -- and
+      returns the sp500-pit roster instead of the snapshot-fallback
+      roster for an uncovered "today"; ml_signal_scores' training window
+      and spark causal_test / risk_decompose trailing ~3-year windows
+      start 4 calendar days earlier. Results are now a function of
+      (op, params, snapshot) only, which lets the result-cache key drop
+      its calendar-day component. Explicit dates are unaffected.
+    phase: P3
+    approved: true
+    status: landed
+  - id: P3c-F18-portfolio-risk-asof
+    case: "mcp.portfolio_risk_decomposition.*"
+    field: ["result", "result.*"]
+    reason: >-
+      F18 completion (P3c): portfolio_risk_decomposition's trailing
+      window (lookback_days x 1.6 calendar days) now ends at the pinned
+      snapshot's data end (OpContext.as_of.today), not the wall clock.
+      Under the frozen golden clock (2026-11-17) the golden snapshot's
+      data end is 2026-11-13, so the window starts 4 calendar days
+      earlier: two more fitted cross-sections (n_factor_dates 436 -> 438),
+      one more month-end in member_counts, and factor/total vols move in
+      the 3rd-4th significant digit. The op leaves
+      result_cache.WALL_CLOCK_OPS (removed: no op reads the wall clock),
+      so its cache key no longer carries a calendar day.
+    phase: P3
+    approved: true
+    status: landed
+  # ------------------------------------------------ P5 (LSE bad-print filter)
+  # The raw `prices` view (datasets/raw/prices.yaml origin.bad_prints) drops 9
+  # isolated LSE bad prints (close <= 10 % of both neighbouring closes, next
+  # close back within 2x of the previous one; 0.01-0.51 closes, 2007-2010), so
+  # stg_prices, returns_daily, momentum_scores and the snapshot panels lose
+  # those rows (panels forward-fill).
+  - id: P5-bad-prints-catalog-rows
+    case: [mcp.engine_status.default, cli.status]
+    field: [result.content.0.catalog.rows, result.stdout.0.json.catalog.rows]
+    reason: owner-approved LSE 0.01-print filter (raw `prices` rows 2552104 -> 2552095, -9)
+    phase: P5
+    approved: true
+    status: landed
+    expected: 2552095
+  - id: P5-bad-prints-marts-rows
+    case: mcp.engine_status.default
+    field: [result.content.0.marts.momentum_scores.rows, result.content.0.marts.returns_daily.rows]
+    reason: owner-approved LSE 0.01-print filter (returns_daily / momentum_scores rows 2551587
+      -> 2551578, -9)
+    phase: P5
+    approved: true
+    status: landed
+    expected: 2551578
+  - id: P5-bad-prints-pit_2010-ew-benchmark
+    case: mcp.run_momentum_backtest.pit_2010
+    field: result.content.0.metrics.equal_weight_benchmark
+    reason: 'owner-approved LSE 0.01-print filter (the equal-weight PIT benchmark from 2010
+      no longer holds the 2010-05-06/07 bad-print legs: CAGR 11.8 % -> 11.5 %)'
+    phase: P5
+    approved: true
+    status: landed
+    expected: {total_return: 5.365061438371166, cagr: 0.11499128139622061, sharpe: 0.9264339053745962,
+      max_drawdown: -0.30303515681947}
+  - id: P5-bad-prints-snapshot_mom_126d-ic
+    case: mcp.run_factor_analysis.snapshot_mom_126d
+    field: result.content.0.ic
+    reason: owner-approved LSE 0.01-print filter (moves in the 4th-5th significant digit)
+    phase: P5
+    approved: true
+    status: landed
+    expected: {n: 7695, ic_mean: -0.032702, ic_std: 0.325405, icir: -0.348132, tstat: -8.815715,
+      hit_rate: 0.499025}
+  - id: P5-bad-prints-snapshot_mom_126d-ic_decay
+    case: mcp.run_factor_analysis.snapshot_mom_126d
+    field: result.content.0.ic_decay
+    reason: owner-approved LSE 0.01-print filter (moves in the 4th-5th significant digit)
+    phase: P5
+    approved: true
+    status: landed
+    expected:
+      '21': {n: 7695.0, ic_mean: -0.023042, ic_std: 0.334005, icir: -0.238974, tstat: -6.051518,
+        hit_rate: 0.512801}
+  - id: P5-bad-prints-snapshot_mom_126d-quantiles
+    case: mcp.run_factor_analysis.snapshot_mom_126d
+    field: result.content.0.quantiles
+    reason: 'owner-approved LSE 0.01-print filter (Quantile books no longer hold the +3000x..+5000x
+      one-day legs: e.g. a quantile total_return of 1.4e6 / 1.2e8 becomes 6.0e2 / 2.1e3 and
+      vol 11.2 -> 0.28)'
+    phase: P5
+    approved: true
+    status: landed
+    expected:
+      '1': {cagr: 0.107064, vol: 0.39395, sharpe: 0.589315, max_drawdown: -0.714286, total_return: 116.435725,
+        n_days: 7698}
+      '2': {cagr: 0.146329, vol: 0.275783, sharpe: 0.841245, max_drawdown: -0.718853, total_return: 600.268806,
+        n_days: 8288}
+      '3': {cagr: 0.160778, vol: 3.859064, sharpe: 0.211176, max_drawdown: -0.51588, total_return: 1080.342678,
+        n_days: 8201}
+      '4': {cagr: 0.103489, vol: 0.210607, sharpe: 0.771408, max_drawdown: -0.476177, total_return: 99.923249,
+        n_days: 8288}
+      '5': {cagr: 0.103791, vol: 0.288596, sharpe: 0.627596, max_drawdown: -0.727874, total_return: 101.222453,
+        n_days: 8350}
+      LS: {cagr: -0.085557, vol: 0.41993, sharpe: -0.108104, max_drawdown: -0.99038, total_return: -0.984868,
+        n_days: 7698}
+  - id: P5-bad-prints-snapshot_expr_weekly-ic
+    case: mcp.run_factor_analysis.snapshot_expr_weekly
+    field: result.content.0.ic
+    reason: owner-approved LSE 0.01-print filter (moves in the 4th-5th significant digit)
+    phase: P5
+    approved: true
+    status: landed
+    expected: {n: 7581, ic_mean: -0.022124, ic_std: 0.331456, icir: -0.481332, tstat: -5.811741,
+      hit_rate: 0.497428}
+  - id: P5-bad-prints-snapshot_expr_weekly-ic_decay
+    case: mcp.run_factor_analysis.snapshot_expr_weekly
+    field: result.content.0.ic_decay
+    reason: owner-approved LSE 0.01-print filter (moves in the 4th-5th significant digit)
+    phase: P5
+    approved: true
+    status: landed
+    expected:
+      '10': {n: 7581.0, ic_mean: -0.020663, ic_std: 0.340994, icir: -0.436958, tstat: -5.275953,
+        hit_rate: 0.502045}
+  - id: P5-bad-prints-snapshot_expr_weekly-quantiles
+    case: mcp.run_factor_analysis.snapshot_expr_weekly
+    field: result.content.0.quantiles
+    reason: 'owner-approved LSE 0.01-print filter (Quantile books no longer hold the +3000x..+5000x
+      one-day legs: e.g. a quantile total_return of 1.4e6 / 1.2e8 becomes 6.0e2 / 2.1e3 and
+      vol 11.2 -> 0.28)'
+    phase: P5
+    approved: true
+    status: landed
+    expected:
+      '1': {cagr: 0.177256, vol: 0.404386, sharpe: 0.790878, max_drawdown: -0.702703, total_return: 2092.185938,
+        n_days: 8028}
+      '2': {cagr: 0.187329, vol: 3.141111, sharpe: 0.23347, max_drawdown: -0.665258, total_return: 3119.276223,
+        n_days: 8236}
+      '3': {cagr: 0.097795, vol: 0.214657, sharpe: 0.735452, max_drawdown: -0.466808, total_return: 78.198336,
+        n_days: 8173}
+      '4': {cagr: 0.164868, vol: 0.25123, sharpe: 0.746487, max_drawdown: -0.560554, total_return: 1274.076281,
+        n_days: 11556}
+      LS: {cagr: -0.161707, vol: 0.391927, sharpe: -0.45379, max_drawdown: -0.999805, total_return: -0.999743,
+        n_days: 8028}
+  - id: P5-bad-prints-snapshot_expr_weekly-avg_one_way_turnover
+    case: mcp.run_factor_analysis.snapshot_expr_weekly
+    field: result.content.0.avg_one_way_turnover
+    reason: owner-approved LSE 0.01-print filter (moves in the 4th-5th significant digit)
+    phase: P5
+    approved: true
+    status: landed
+    expected: {'1': 0.144921, '2': 0.278523, '3': 0.316907, '4': 0.095525}

@@ -1,0 +1,62 @@
+dataset: sp500_membership_intervals
+layer: raw
+version: '1.0'
+description: 'Contiguous membership intervals collapsed from the PIT panel (>400d gap closes an interval):
+  ticker, start, end, end_observed, end_is_censored. Still-open spells are
+  provisionally extended past end_observed (end_is_censored=true).'
+refresh: on_ingest
+origin:
+  kind: file
+  location: meta/sp500_membership_intervals.parquet
+  format: parquet
+  view: sp500_membership_intervals
+ingest:
+  tool: alpha_engine.extdata.universe_pit.fetch_universe_pit
+  cadence: monthly
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Sp500 Membership Intervals
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "https://en.wikipedia.org/wiki/Wikipedia:Copyrights (CC BY-SA)"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: ticker
+  dtype: VARCHAR
+  description: Constituent ticker
+  schema_org:
+    property_id: urn:alpha-engine:ticker
+  constraints:
+    not_null: true
+- name: start
+  dtype: DATE
+  description: First seen
+  schema_org:
+    property_id: urn:alpha-engine:start
+  constraints:
+    not_null: true
+- name: end
+  dtype: DATE
+  description: Last continuously seen (provisionally extended when censored)
+  schema_org:
+    property_id: urn:alpha-engine:end
+  constraints:
+    not_null: true
+- name: end_observed
+  dtype: DATE
+  description: Last upstream-observed end before provisional extension
+  schema_org:
+    property_id: urn:alpha-engine:end_observed
+  constraints:
+    not_null: true
+- name: end_is_censored
+  dtype: BOOLEAN
+  description: True when end was provisionally extended past end_observed
+  schema_org:
+    property_id: urn:alpha-engine:end_is_censored
+  constraints:
+    not_null: true

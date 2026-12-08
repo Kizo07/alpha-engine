@@ -1,0 +1,91 @@
+dataset: stg_ust_yields
+layer: staging
+version: "1.0"
+description: >
+  Treasury daily CMT yields in DECIMAL units (raw percent / 100); absent
+  tenors NULL. Yields are levels, not returns.
+origin:
+  kind: dbt
+  model: staging.stg_ust_yields
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging Treasury Yields"
+  keywords: [finance, rates, staging]
+  license: "https://creativecommons.org/publicdomain/mark/1.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: ust_yields_daily
+columns:
+  - name: date
+    dtype: DATE
+    description: Business date
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: y_1m
+    dtype: DOUBLE
+    description: 1-month CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_1m"
+  - name: y_2m
+    dtype: DOUBLE
+    description: 2-month CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_2m"
+  - name: y_3m
+    dtype: DOUBLE
+    description: 3-month CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_3m"
+  - name: y_4m
+    dtype: DOUBLE
+    description: 4-month CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_4m"
+  - name: y_6m
+    dtype: DOUBLE
+    description: 6-month CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_6m"
+  - name: y_1y
+    dtype: DOUBLE
+    description: 1-year CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_1y"
+  - name: y_2y
+    dtype: DOUBLE
+    description: 2-year CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_2y"
+  - name: y_3y
+    dtype: DOUBLE
+    description: 3-year CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_3y"
+  - name: y_5y
+    dtype: DOUBLE
+    description: 5-year CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_5y"
+  - name: y_7y
+    dtype: DOUBLE
+    description: 7-year CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_7y"
+  - name: y_10y
+    dtype: DOUBLE
+    description: 10-year CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_10y"
+  - name: y_20y
+    dtype: DOUBLE
+    description: 20-year CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_20y"
+  - name: y_30y
+    dtype: DOUBLE
+    description: 30-year CMT yield, decimal
+    schema_org:
+      property_id: "urn:alpha-engine:yield_30y"

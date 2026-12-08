@@ -1,0 +1,80 @@
+dataset: thematic_factors_daily
+layer: raw
+version: "1.0"
+description: >
+  Thematic daily factors (AI-theme basket, AI-infra single-ETF, oil-price
+  basket, oil-equity single-ETF) as daily EXCESS returns over the engine
+  risk-free rate, plus per-factor active-constituent counts (*_n).
+  VENDOR UNITS: percent returns (staging converts to decimals). Factors are
+  NaN before any constituent is valid (min_count=1, point-in-time
+  inception discipline); counts are 0 there. AUM weights come from yfinance
+  snapshots backfilled to daily and lagged one day (no lookahead). See
+  THEMATIC_FACTORS_SPEC.md.
+refresh: on_ingest
+origin:
+  kind: file
+  location: factors/thematic_factors_daily.parquet
+  format: parquet
+  view: thematic_factors_daily
+  freshness:
+    loaded_at_field: date
+    warn_after: [8, day]
+ingest:
+  tool: alpha_engine.factors_ingest.fetch_thematic
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Thematic Daily Factors"
+  keywords: [finance, thematic-factors, ai, oil, risk-free-rate]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: date
+    dtype: DATE
+    description: Trading date (naive)
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: ai_theme
+    dtype: DOUBLE
+    description: AUM-weighted AI-theme ETF basket excess return, percent
+    schema_org:
+      property_id: "urn:alpha-engine:ai_theme"
+  - name: ai_infra
+    dtype: DOUBLE
+    description: AI-infra single-ETF (SOXX, alt SMH) excess return, percent
+    schema_org:
+      property_id: "urn:alpha-engine:ai_infra"
+  - name: oil_px
+    dtype: DOUBLE
+    description: AUM-weighted oil-price ETF basket excess return, percent
+    schema_org:
+      property_id: "urn:alpha-engine:oil_px"
+  - name: oil_eq
+    dtype: DOUBLE
+    description: Oil-equity single-ETF (XLE, alt XOP) excess return, percent
+    schema_org:
+      property_id: "urn:alpha-engine:oil_eq"
+  - name: ai_theme_n
+    dtype: LONG
+    description: Number of AI-theme constituents contributing that day
+    schema_org:
+      property_id: "urn:alpha-engine:ai_theme_n"
+  - name: ai_infra_n
+    dtype: LONG
+    description: 0/1 contributing ETFs for the AI-infra leg that day
+    schema_org:
+      property_id: "urn:alpha-engine:ai_infra_n"
+  - name: oil_px_n
+    dtype: LONG
+    description: Number of oil-price constituents contributing that day
+    schema_org:
+      property_id: "urn:alpha-engine:oil_px_n"
+  - name: oil_eq_n
+    dtype: LONG
+    description: 0/1 contributing ETFs for the oil-equity leg that day
+    schema_org:
+      property_id: "urn:alpha-engine:oil_eq_n"

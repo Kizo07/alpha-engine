@@ -1,0 +1,53 @@
+call: factors
+source: thematic
+yfinance:
+  BOTZ:
+    history: yf_BOTZ.parquet
+    info:
+      totalAssets: 100000000.0
+  IRBO:
+    history: yf_IRBO.parquet
+  ROBO:
+    history: yf_ROBO.parquet
+    info:
+      totalAssets: 300000000.0
+  AIQ:
+    history: yf_AIQ.parquet
+    info:
+      totalAssets: 400000000.0
+  THNQ:
+    history: yf_THNQ.parquet
+    info:
+      totalAssets: 500000000.0
+  WTAI:
+    history: yf_WTAI.parquet
+    info:
+      totalAssets: 600000000.0
+  ARKQ:
+    history: yf_ARKQ.parquet
+    info:
+      totalAssets: 700000000.0
+  SOXX:
+    history: yf_SOXX.parquet
+    info:
+      totalAssets: 800000000.0
+  SMH:
+    history: yf_SMH.parquet
+    info:
+      totalAssets: 900000000.0
+  USO:
+    history: yf_USO.parquet
+    info:
+      totalAssets: 1000000000.0
+  BNO:
+    history: yf_BNO.parquet
+    info:
+      totalAssets: 1100000000.0
+  XLE:
+    history: yf_XLE.parquet
+    info:
+      totalAssets: 1300000000.0
+  XOP:
+    history: yf_XOP.parquet
+    info:
+      totalAssets: 1400000000.0

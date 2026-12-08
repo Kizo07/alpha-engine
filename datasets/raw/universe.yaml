@@ -1,0 +1,67 @@
+dataset: universe
+layer: raw
+version: "1.0"
+description: >
+  Current S&P500 constituents scraped from Wikipedia: ticker, name, GICS
+  sector/sub-industry, HQ, date added, CIK, founded. Point-in-time unaware
+  (survivorship bias caveat).
+refresh: on_ingest
+origin:
+  kind: file
+  location: meta/universe.parquet
+  format: parquet
+  view: universe
+ingest:
+  tool: alpha_engine.universe.fetch_sp500_constituents
+  cadence: weekly
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - S&P500 Universe (Constituents)"
+  keywords: [finance, equities, sp500, constituents, us-market]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker, dash-normalized (BRK-B)
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: name
+    dtype: VARCHAR
+    description: Company security name
+    schema_org:
+      property_id: "https://schema.org/name"
+  - name: gics_sector
+    dtype: VARCHAR
+    description: GICS sector
+    schema_org:
+      property_id: "urn:alpha-engine:gics_sector"
+  - name: headquarters_location
+    dtype: VARCHAR
+    description: Headquarters location
+    schema_org:
+      property_id: "https://schema.org/location"
+  - name: date_added
+    dtype: VARCHAR
+    description: Date added to the index (as scraped)
+    schema_org:
+      property_id: "urn:alpha-engine:date_added"
+  - name: cik
+    dtype: LONG
+    description: SEC Central Index Key
+    schema_org:
+      property_id: "urn:alpha-engine:cik"
+  - name: founded
+    dtype: VARCHAR
+    description: Company founding year (as scraped)
+    schema_org:
+      property_id: "urn:alpha-engine:founded"
+  - name: universe
+    dtype: VARCHAR
+    description: Universe tag (always 'sp500')
+    schema_org:
+      property_id: "urn:alpha-engine:universe_tag"

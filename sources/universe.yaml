@@ -1,0 +1,19 @@
+id: universe
+group: prices
+order: 0
+description: Current S&P 500 constituents (Wikipedia table) -> meta/universe
+kind: http
+cadence: daily
+severity: block            # the price leg and every universe read need it
+write: strict              # a failed scrape raises (build stops), as before
+ua: browser
+retry: {max_attempts: 1}
+timeout_s: [10, 30]
+outputs:
+  - dataset: universe
+    parquet_index: false
+pipeline:
+  url: "{cfg.universe.sp500_url}"
+  parse: alpha_engine.universe:parse_sp500_html
+  item_errors: fail
+  combine: single

@@ -1,0 +1,25 @@
+# Golden comparison tolerances.
+#
+# A number passes when |a - b| <= max(abs, rel * max(|a|, |b|)). Strings that
+# differ only in embedded numbers use the same rule per number.
+# `case` and `field` are fnmatch globs over the case id and the dotted field
+# path (e.g. result.content.0.metrics.cagr; list items are numeric segments).
+# FIRST matching rule wins -- put specific rules before broad ones.
+# `ignore: true` drops the field (and its subtree) from the comparison.
+default:
+  rel: 1.0e-9
+  abs: 1.0e-12
+
+rules:
+  # Generation-time-only noise that the normaliser does not mask.
+  - case: "*"
+    field: "result.content.*.build_seconds"
+    ignore: true
+  # HTML report size: plotly writes per-render random div ids (fixed length),
+  # so size is stable; allow 1 KB of slack for safety.
+  - case: "*render_report*"
+    field: "result.content.0.size_kb"
+    abs: 1.0
+  - case: "cli.report_*"
+    field: "result.stdout.*.json.size_kb"
+    abs: 1.0

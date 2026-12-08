@@ -1,0 +1,89 @@
+dataset: stg_prices
+layer: staging
+version: "1.0"
+description: >
+  Cleaned daily prices: typed columns, dash-normalized tickers, legacy rows
+  backfilled source='yahoo', deduplicated on (ticker, date), null closes
+  dropped, columns ordered per contract. Vendor bad prints (isolated one-day
+  closes <= 10 % of both neighbours that revert) are already absent: the
+  rule lives in the raw `prices` view (datasets/raw/prices.yaml
+  origin.bad_prints), shared with the snapshot panels.
+origin:
+  kind: dbt
+  model: staging.stg_prices
+  depends_on: []
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Staging Daily Prices"
+  keywords: [finance, equities, ohlcv, staging]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: prices
+columns:
+  - name: date
+    dtype: DATE
+    description: Trading date (naive)
+    constraints: {not_null: true, unique_with: [ticker]}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker, dash-normalized
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: source
+    dtype: VARCHAR
+    description: Download source ('yahoo' | 'stooq'); stooq adj_close is unadjusted
+    schema_org:
+      property_id: "urn:alpha-engine:source"
+  - name: open
+    dtype: DOUBLE
+    description: Session open price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:open"
+  - name: high
+    dtype: DOUBLE
+    description: Session high price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:high"
+  - name: low
+    dtype: DOUBLE
+    description: Session low price
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:low"
+  - name: close
+    dtype: DOUBLE
+    description: Session close price (unadjusted)
+    constraints: {not_null: true}
+    tests: [not_null, not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:close"
+  - name: adj_close
+    dtype: DOUBLE
+    description: Adjusted close (Yahoo basis; equals close for stooq rows)
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:adj_close"
+  - name: volume
+    dtype: DOUBLE
+    description: Session share volume
+    tests: [not_negative]
+    schema_org:
+      property_id: "urn:alpha-engine:volume"
+  - name: dividends
+    dtype: DOUBLE
+    description: Cash dividend per share on the ex-date
+    schema_org:
+      property_id: "urn:alpha-engine:dividend"
+  - name: splits
+    dtype: DOUBLE
+    description: Split ratio on the split date (0 = none)
+    schema_org:
+      property_id: "urn:alpha-engine:split_ratio"

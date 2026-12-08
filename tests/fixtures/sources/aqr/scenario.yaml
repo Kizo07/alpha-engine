@@ -1,0 +1,9 @@
+call: factors
+source: aqr
+routes:
+- url: https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Quality-Minus-Junk-Factors-Monthly.xlsx
+  status: 200
+  file: qmj.xlsx
+- url: https://www.aqr.com/-/media/AQR/Documents/Insights/Data-Sets/Betting-Against-Beta-Equity-Factors-Monthly.xlsx
+  status: 200
+  file: bab.xlsx

@@ -1,0 +1,42 @@
+dataset: returns_daily
+layer: mart
+version: "1.0"
+description: >
+  Daily simple returns from adjusted close prices, per ticker:
+  ret_1d = adj_close / lag(adj_close) - 1. The first row per ticker
+  (null return) is dropped. Note: stooq-sourced rows are unadjusted, which
+  can introduce discontinuities for affected tickers (see stg_prices.source).
+origin:
+  kind: dbt
+  model: marts.returns_daily
+  depends_on: [stg_prices]
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Daily Returns (US Equities)"
+  keywords: [finance, equities, returns, us-market]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: prices
+columns:
+  - name: date
+    dtype: DATE
+    description: Trading date (naive)
+    constraints: {not_null: true, unique_with: [ticker]}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: ticker
+    dtype: VARCHAR
+    description: Instrument ticker, dash-normalized
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "https://schema.org/tickerSymbol"
+  - name: ret_1d
+    dtype: DOUBLE
+    description: Simple daily return from adj_close
+    constraints: {not_null: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:ret_1d"

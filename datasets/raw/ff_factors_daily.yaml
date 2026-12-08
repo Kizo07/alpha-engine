@@ -1,0 +1,82 @@
+dataset: ff_factors_daily
+layer: raw
+version: "1.0"
+description: >
+  Fama-French daily research factors (3F + 5F + Momentum + ST/LT Reversal)
+  merged into one wide table, plus the daily risk-free rate. VENDOR UNITS:
+  percent returns (staging converts to decimals). Sentinels -99.99/-999
+  stored as NULL. Columns start at different dates (rmw/cma 1963+, mom
+  1927+, reversals later). Source: Kenneth French Data Library.
+refresh: on_ingest
+origin:
+  kind: file
+  location: factors/ff_factors_daily.parquet
+  format: parquet
+  view: ff_factors_daily
+  freshness:
+    loaded_at_field: date
+    warn_after: [45, day]
+ingest:
+  tool: alpha_engine.factors_ingest.fetch_french
+  cadence: monthly
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - Fama-French Daily Factors"
+  keywords: [finance, fama-french, factors, risk-free-rate]
+  license: "https://creativecommons.org/licenses/by/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: date
+    dtype: DATE
+    description: Trading date (naive)
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: mkt_rf
+    dtype: DOUBLE
+    description: Market excess return Mkt-RF, percent
+    schema_org:
+      property_id: "urn:alpha-engine:mkt_rf"
+  - name: smb
+    dtype: DOUBLE
+    description: Small minus big, percent
+    schema_org:
+      property_id: "urn:alpha-engine:smb"
+  - name: hml
+    dtype: DOUBLE
+    description: High minus low (value), percent
+    schema_org:
+      property_id: "urn:alpha-engine:hml"
+  - name: rmw
+    dtype: DOUBLE
+    description: Robust minus weak (profitability), percent (1963+)
+    schema_org:
+      property_id: "urn:alpha-engine:rmw"
+  - name: cma
+    dtype: DOUBLE
+    description: Conservative minus aggressive (investment), percent (1963+)
+    schema_org:
+      property_id: "urn:alpha-engine:cma"
+  - name: rf
+    dtype: DOUBLE
+    description: One-month T-bill daily return, percent
+    schema_org:
+      property_id: "urn:alpha-engine:rf"
+  - name: mom
+    dtype: DOUBLE
+    description: Momentum factor, percent (1927+)
+    schema_org:
+      property_id: "urn:alpha-engine:mom"
+  - name: st_rev
+    dtype: DOUBLE
+    description: Short-term reversal factor, percent
+    schema_org:
+      property_id: "urn:alpha-engine:st_rev"
+  - name: lt_rev
+    dtype: DOUBLE
+    description: Long-term reversal factor, percent
+    schema_org:
+      property_id: "urn:alpha-engine:lt_rev"

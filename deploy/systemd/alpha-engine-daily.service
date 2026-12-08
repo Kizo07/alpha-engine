@@ -1,0 +1,31 @@
+# alpha_engine daily refresh: ONE ordered pipeline
+#   LSE vendor legs -> factors refresh -> build -> latest_refresh.json
+# Installed by deploy/install.sh, which replaces @REPO@ with the checkout
+# path (the only path in this file). Do not edit the installed copy.
+[Unit]
+Description=alpha_engine daily refresh (LSE -> factors -> build -> contract)
+Documentation=file://@REPO@/docs/OPERATIONS.md
+# (no network-online.target: it is a system-manager target and is not
+#  visible to the user manager; steps retry/fail per source instead)
+
+[Service]
+Type=oneshot
+Environment=REPO=@REPO@
+WorkingDirectory=@REPO@
+ExecStart=/bin/bash ${REPO}/scripts/daily_refresh.sh
+# The script enforces a 3 h job budget with per-step timeouts and writes
+# the contract on every outcome; this is only the backstop above it.
+TimeoutStartSec=3h15min
+# room for the SIGTERM handler to write the contract before SIGKILL
+TimeoutStopSec=120
+KillMode=control-group
+Nice=10
+IOSchedulingClass=idle
+# Measured (2026-11-17, scratch copy): price leg 0.84 GB peak RSS (was
+# 3.96 GB before load-once), build --skip-ingest 1.4 GB tree RSS. Shared
+# 15 GB box: throttle at 3 GB, hard stop at 4 GB, little swap.
+MemoryHigh=3G
+MemoryMax=4G
+MemorySwapMax=1G
+# LSE key: LSE_API_KEY from the manager env, else ../data_keys.txt next to
+# the checkout (read by the script; never stored in this unit).

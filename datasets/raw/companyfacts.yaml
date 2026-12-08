@@ -1,0 +1,94 @@
+dataset: companyfacts
+layer: raw
+version: '1.0'
+description: 'SEC XBRL company facts (selected us-gaap tags + dei shares outstanding) flattened to long
+  rows per company/tag/period. Source: data.sec.gov (free, declared-UA fair use).'
+refresh: on_ingest
+origin:
+  kind: file
+  location: fundamentals/companyfacts.parquet
+  format: parquet
+  view: companyfacts
+ingest:
+  tool: alpha_engine.extdata.sources_edgar.fetch_edgar_companyfacts
+  cadence: quarterly
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Companyfacts
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "public records; https://www.sec.gov/disclaimer"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: ticker
+  dtype: VARCHAR
+  description: Engine ticker
+  schema_org:
+    property_id: urn:alpha-engine:ticker
+  constraints:
+    not_null: true
+- name: cik
+  dtype: LONG
+  description: SEC CIK
+  schema_org:
+    property_id: urn:alpha-engine:cik
+- name: entity
+  dtype: VARCHAR
+  description: Registrant name
+  schema_org:
+    property_id: urn:alpha-engine:entity
+- name: taxonomy
+  dtype: VARCHAR
+  description: us-gaap | dei
+  schema_org:
+    property_id: urn:alpha-engine:taxonomy
+  constraints:
+    not_null: true
+- name: tag
+  dtype: VARCHAR
+  description: XBRL tag
+  schema_org:
+    property_id: urn:alpha-engine:tag
+  constraints:
+    not_null: true
+- name: end
+  dtype: DATE
+  description: Period end
+  schema_org:
+    property_id: urn:alpha-engine:end
+  constraints:
+    not_null: true
+- name: start
+  dtype: DATE
+  description: Period start (duration facts only)
+  schema_org:
+    property_id: urn:alpha-engine:start
+- name: val
+  dtype: DOUBLE
+  description: Reported value
+  schema_org:
+    property_id: urn:alpha-engine:val
+- name: accn
+  dtype: VARCHAR
+  description: Accession number
+  schema_org:
+    property_id: urn:alpha-engine:accn
+- name: fy
+  dtype: LONG
+  description: Fiscal year
+  schema_org:
+    property_id: urn:alpha-engine:fy
+- name: fp
+  dtype: VARCHAR
+  description: Fiscal period (FY|Q1..Q4)
+  schema_org:
+    property_id: urn:alpha-engine:fp
+- name: form
+  dtype: VARCHAR
+  description: Source form
+  schema_org:
+    property_id: urn:alpha-engine:form

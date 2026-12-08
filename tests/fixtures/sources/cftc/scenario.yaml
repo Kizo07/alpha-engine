@@ -1,0 +1,9 @@
+call: ext
+source: cftc
+routes:
+- url: https://www.cftc.gov/files/dea/history/deacot2025.zip
+  status: 200
+  file: 2025.zip
+- url: https://www.cftc.gov/files/dea/history/deacot2024.zip
+  status: 200
+  file: 2024.zip

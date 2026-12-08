@@ -1,0 +1,100 @@
+dataset: ust_yields_daily
+layer: raw
+version: "1.0"
+description: >
+  US Treasury daily CMT par yields, 1M..30Y (1990→present, per-year loop).
+  VENDOR UNITS: percent yields (staging converts to decimals). Some tenors
+  absent in early years (NULL). Source: home.treasury.gov.
+refresh: on_ingest
+origin:
+  kind: file
+  location: factors/ust_yields_daily.parquet
+  format: parquet
+  view: ust_yields_daily
+  freshness:
+    loaded_at_field: date
+    warn_after: [8, day]
+ingest:
+  tool: alpha_engine.factors_ingest.fetch_ust
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: "Alpha Engine - US Treasury Daily Yields"
+  keywords: [finance, rates, treasury, yields]
+  license: "https://creativecommons.org/publicdomain/mark/1.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+  - name: date
+    dtype: DATE
+    description: Business date (naive)
+    constraints: {not_null: true, unique: true}
+    tests: [not_null]
+    schema_org:
+      property_id: "urn:alpha-engine:trade_date"
+  - name: y_1m
+    dtype: DOUBLE
+    description: 1-month CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_1m"
+  - name: y_2m
+    dtype: DOUBLE
+    description: 2-month CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_2m"
+  - name: y_3m
+    dtype: DOUBLE
+    description: 3-month CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_3m"
+  - name: y_4m
+    dtype: DOUBLE
+    description: 4-month CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_4m"
+  - name: y_6m
+    dtype: DOUBLE
+    description: 6-month CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_6m"
+  - name: y_1y
+    dtype: DOUBLE
+    description: 1-year CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_1y"
+  - name: y_2y
+    dtype: DOUBLE
+    description: 2-year CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_2y"
+  - name: y_3y
+    dtype: DOUBLE
+    description: 3-year CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_3y"
+  - name: y_5y
+    dtype: DOUBLE
+    description: 5-year CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_5y"
+  - name: y_7y
+    dtype: DOUBLE
+    description: 7-year CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_7y"
+  - name: y_10y
+    dtype: DOUBLE
+    description: 10-year CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_10y"
+  - name: y_20y
+    dtype: DOUBLE
+    description: 20-year CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_20y"
+  - name: y_30y
+    dtype: DOUBLE
+    description: 30-year CMT yield, percent
+    schema_org:
+      property_id: "urn:alpha-engine:yield_30y"

@@ -1,0 +1,28 @@
+id: lse_fundamentals
+group: ext
+order: 16
+description: LSE financial reports + snapshots + dividends/splits (rotated)
+kind: lse
+builder: alpha_engine.extdata.sources_lse:build_fundamentals
+cadence: daily
+ua: ext
+report: strict
+on_budget: write           # stalest-first walk: a partial merge converges
+base_url: https://api.londonstrategicedge.com/vault
+auth: {header: x-api-key, loader: "alpha_engine.extdata.sources_lse:load_lse_key"}
+timeout_s: [5, 60]
+retry: {max_attempts: 4}
+rate_limit:
+  min_interval_s: {cfg: ext_data.lse.sleep_s, default: 0.35}
+  calls_per_min: {cfg: ext_data.lse.calls_per_min, default: 170}
+budget_s: {cfg: ext_data.lse.budget_s.lse_fundamentals, default: 1200}
+disabled_endpoints: {cfg: ext_data.lse.disabled_endpoints, default: []}
+outputs:
+  - dataset: lse_fundamentals_reports
+    empty_columns: [symbol, report_type, period, fiscal_year, date, metric, val]
+settings:
+  rotation_days: {cfg: ext_data.lse.fundamentals_rotation_days, default: 7}
+  report_types: [income, balance, cashflow]
+  # side tables (no dataset spec; read by the price leg / LSE tools):
+  # lse/dividends (daily, every ticker), lse/splits, lse/fundamentals_snapshot,
+  # lse/company_profiles (rotation slice + whole-table snapshot pulls)

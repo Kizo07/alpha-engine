@@ -1,0 +1,26 @@
+# Point-in-time S&P 500 membership: history CSVs in config order, Wayback
+# Machine snapshots of the Wikipedia page as the last resort.
+id: pit_universe
+group: ext
+order: 1
+description: PIT S&P 500 membership (monthly panel + daily-grain intervals)
+kind: python
+builder: alpha_engine.extdata.universe_pit:build_universe_pit
+cadence: weekly
+severity: block            # membership: PIT backtests fail loud without it
+ua: ext
+timeout_s: [10, 120]
+retry: {max_attempts: 1}
+rate_limit: {min_interval_s: {cfg: ext_data.pit_universe.sleep_s, default: 1.0}}   # Wayback politeness
+budget_s: 3300
+outputs:
+  - dataset: sp500_membership_pit
+    name: long
+    empty_columns: [snapshot_date, ticker]
+  - dataset: sp500_membership_intervals
+    name: intervals
+    empty_columns: [ticker, start, end]
+settings:
+  history_csv_urls: {cfg: ext_data.pit_universe.history_csv_urls}
+  history_csv_url: {cfg: ext_data.pit_universe.history_csv_url}
+  max_snapshots: {cfg: ext_data.pit_universe.max_snapshots, default: 240}

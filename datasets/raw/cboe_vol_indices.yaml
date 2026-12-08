@@ -1,0 +1,50 @@
+dataset: cboe_vol_indices
+layer: raw
+version: '1.0'
+description: 'CBOE volatility-complex daily index closes: VIX, VIX3M, VVIX, SKEW, OVX. Levels, not returns.
+  Source: cdn.cboe.com free history CSVs.'
+refresh: on_ingest
+origin:
+  kind: file
+  location: ext/cboe_vol_indices.parquet
+  format: parquet
+  view: cboe_vol_indices
+  freshness:
+    loaded_at_field: date
+    warn_after:
+    - 7
+    - day
+ingest:
+  tool: alpha_engine.extdata.sources_factors.fetch_cboe_vol
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: Alpha Engine - Cboe Vol Indices
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "https://www.cboe.com/terms_of_use/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: series
+  dtype: VARCHAR
+  description: CBOE index name
+  schema_org:
+    property_id: urn:alpha-engine:series
+  constraints:
+    not_null: true
+- name: date
+  dtype: DATE
+  description: date
+  schema_org:
+    property_id: urn:alpha-engine:date
+  constraints:
+    not_null: true
+- name: value
+  dtype: DOUBLE
+  description: Level/index value (units vary by series)
+  schema_org:
+    property_id: urn:alpha-engine:value

@@ -1,0 +1,19 @@
+id: finra_si
+group: ext
+order: 9
+description: FINRA consolidated equity short interest per ticker (bi-monthly)
+kind: python
+builder: alpha_engine.extdata.sources_market:build_finra_short_interest
+cadence: weekly
+ua: ext
+headers: {Accept: application/json}
+retry: {max_attempts: 1}
+rate_limit: {min_interval_s: {cfg: ext_data.finra.sleep_s, default: 0.25}}
+timeout_s: [10, 60]
+budget_s: 3300
+outputs:
+  - dataset: finra_short_interest
+    empty_columns: [ticker, settlement_date, short_interest_shares]
+settings:
+  months_back: {cfg: ext_data.finra.months_back, default: 36}
+  dataset: consolidatedShortInterest

@@ -1,0 +1,278 @@
+dataset: french_industries_daily
+layer: raw
+version: '1.0'
+description: 'Ken French industry portfolios, value-weighted daily returns in DECIMAL units, 49-industry
+  grouping (configurable). Source: Dartmouth French FTP.'
+refresh: on_ingest
+origin:
+  kind: file
+  location: ext/french_industries_daily.parquet
+  format: parquet
+  view: french_industries_daily
+ingest:
+  tool: alpha_engine.extdata.sources_factors.fetch_french_industries
+  cadence: daily
+schema_org:
+  type: Dataset
+  name: Alpha Engine - French Industries Daily
+  keywords:
+  - finance
+  - equities
+  - alt-data
+  license: "https://creativecommons.org/licenses/by-nc/4.0/"
+  spatial_coverage: US
+  creator: alpha-engine
+  is_based_on: null
+columns:
+- name: date
+  dtype: DATE
+  description: Trading day
+  schema_org:
+    property_id: urn:alpha-engine:date
+  constraints:
+    not_null: true
+- name: ind49_01
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_01
+- name: ind49_02
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_02
+- name: ind49_03
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_03
+- name: ind49_04
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_04
+- name: ind49_05
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_05
+- name: ind49_06
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_06
+- name: ind49_07
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_07
+- name: ind49_08
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_08
+- name: ind49_09
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_09
+- name: ind49_10
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_10
+- name: ind49_11
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_11
+- name: ind49_12
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_12
+- name: ind49_13
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_13
+- name: ind49_14
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_14
+- name: ind49_15
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_15
+- name: ind49_16
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_16
+- name: ind49_17
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_17
+- name: ind49_18
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_18
+- name: ind49_19
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_19
+- name: ind49_20
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_20
+- name: ind49_21
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_21
+- name: ind49_22
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_22
+- name: ind49_23
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_23
+- name: ind49_24
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_24
+- name: ind49_25
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_25
+- name: ind49_26
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_26
+- name: ind49_27
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_27
+- name: ind49_28
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_28
+- name: ind49_29
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_29
+- name: ind49_30
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_30
+- name: ind49_31
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_31
+- name: ind49_32
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_32
+- name: ind49_33
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_33
+- name: ind49_34
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_34
+- name: ind49_35
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_35
+- name: ind49_36
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_36
+- name: ind49_37
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_37
+- name: ind49_38
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_38
+- name: ind49_39
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_39
+- name: ind49_40
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_40
+- name: ind49_41
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_41
+- name: ind49_42
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_42
+- name: ind49_43
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_43
+- name: ind49_44
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_44
+- name: ind49_45
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_45
+- name: ind49_46
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_46
+- name: ind49_47
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_47
+- name: ind49_48
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_48
+- name: ind49_49
+  dtype: DOUBLE
+  description: Industry value-weighted daily decimal return
+  schema_org:
+    property_id: urn:alpha-engine:ind49_49
